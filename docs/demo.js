@@ -4,6 +4,11 @@
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
   const dispose = GlassUI.mount(document);
+  const dock = $('.material-dock');
+  const selection = GlassUI.mountSelectionPill(dock);
+  const choices = $$('[name="material"], [name="quick-material"]');
+  const alignSelection = () => selection.select(dock.querySelector('input:checked').parentElement);
+  alignSelection();
   const reducedMedia = matchMedia('(prefers-reduced-motion: reduce)');
   const imageLens = GlassImage.mount($('#lens-experiment'));
   let toastTimer, savingTimer;
@@ -33,9 +38,11 @@
   }
   function material(value) {
     root.dataset.material = value; root.style.removeProperty('--g-blur');
-    const blur = { frosted: 18, clear: 6, tinted: 16, prism: 9 }[value];
+    const blur = parseFloat(getComputedStyle(root).getPropertyValue('--g-blur'));
     $('#blur-range').value = blur; $('#blur-value').textContent = `${blur}px`;
-    $$('[name="material"]').forEach(input => { input.checked = input.value === value; });
+    choices.forEach(input => { input.checked = input.value === value; });
+    alignSelection();
+    updatePreviewControls(demoPreferences.current());
   }
   $('#theme-toggle').addEventListener('click', () => theme(root.dataset.theme !== 'dark'));
   $('#drawer-theme').addEventListener('change', event => theme(event.target.checked));
@@ -113,7 +120,15 @@
     wrap.addEventListener('pointerleave', () => wrap.removeAttribute('data-dismissed'));
     wrap.addEventListener('focusout', () => wrap.removeAttribute('data-dismissed'));
   });
-  $$('[name="material"]').forEach(input => input.addEventListener('change', () => material(input.value)));
+  choices.forEach(input => input.addEventListener('change', () => material(input.value)));
+  $('#change-scene').addEventListener('click', () => {
+    $('#tide').classList.toggle('dusk');
+  });
+  function setOptics(enabled) {
+    $('#optics-toggle').checked = enabled;
+    $$('[data-glass-optics]').forEach(surface => { surface.dataset.glassOptics = enabled ? 'on' : 'off'; });
+  }
+  $('#optics-toggle').addEventListener('change', event => setOptics(event.target.checked));
   $('#blur-range').addEventListener('input', event => { root.style.setProperty('--g-blur', `${event.target.value}px`); $('#blur-value').textContent = `${event.target.value}px`; });
   $('#glow-range').addEventListener('input', event => { root.style.setProperty('--g-glow', event.target.value / 100); $('#glow-value').textContent = `${event.target.value}%`; });
   $('#fallback-toggle').addEventListener('change', event => { root.toggleAttribute('data-no-blur', event.target.checked); });
@@ -124,11 +139,16 @@
     $('#lens-position-value').textContent = `${event.target.value}%`;
   });
   $('#reset-style').addEventListener('click', () => {
-    material('frosted'); root.style.removeProperty('--g-glow'); $('#glow-range').value = 13; $('#glow-value').textContent = '13%';
+    material('liquid'); setOptics(true); root.style.removeProperty('--g-glow'); $('#glow-range').value = 13; $('#glow-value').textContent = '13%';
   });
+  function updatePreviewControls(prefs) {
+    $('#change-scene').disabled = prefs.solid;
+    $('#optics-toggle').disabled = root.dataset.material !== 'liquid' || prefs.reduced || !prefs.enhanced;
+  }
   function refreshLens() {
     const requested = $('#refraction-toggle').checked;
     const prefs = demoPreferences.current();
+    updatePreviewControls(prefs);
     const enabled = requested && !prefs.reduced && prefs.enhanced;
     $$('[data-glass-tabs]').forEach(track => { track.dataset.refraction = String(enabled); });
     imageLens.setEnabled(requested);
@@ -138,5 +158,5 @@
   const demoPreferences = GlassUI.observePreferences(root, refreshLens);
   motion(true);
   // Controller cleanup for behavioral validation; the standalone demo owns its page listeners.
-  globalThis.GlassDemo = { imageLens, dispose() { dispose(); imageLens.dispose(); demoPreferences.dispose(); clearTimeout(toastTimer); clearTimeout(savingTimer); } };
+  globalThis.GlassDemo = { imageLens, dispose() { selection.dispose(); dispose(); imageLens.dispose(); demoPreferences.dispose(); clearTimeout(toastTimer); clearTimeout(savingTimer); } };
 })();

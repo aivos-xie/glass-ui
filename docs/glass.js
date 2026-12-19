@@ -1,7 +1,12 @@
 /* Glass UI controllers. No framework, no dependencies; call cleanup on unmount. */
 (function (global) {
   'use strict';
-  const mounted = new WeakMap();
+  // One node can own both a semantic controller and an optical treatment.
+  const controllers = [
+    ['[data-glass-card]', card, new WeakSet()],
+    ['[data-glass-tabs]', tabs, new WeakSet()],
+    ['[data-glass-optics]', optics, new WeakSet()]
+  ];
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const rad = Math.PI / 180;
   const normalAngle = (x, y) => Math.acos(clamp(Math.cos(x * rad) * Math.cos(y * rad), -1, 1)) / rad;
@@ -198,7 +203,11 @@
   }
   function tabs(track) {
     const items = [...track.querySelectorAll('[role="tab"]')].filter(el => el.closest('[data-glass-tabs]') === track);
-    if (!track.querySelector('[data-glass-pill]') || !items.length) return () => {};
+    if (!track.querySelector(':scope > [data-glass-pill]')) {
+      console.warn('[glass-ui] [data-glass-tabs] requires a direct [data-glass-pill] child; tabs controller skipped.');
+      return () => {};
+    }
+    if (!items.length) return () => {};
     const abort = new AbortController(), on = { signal: abort.signal };
     const vertical = track.getAttribute('aria-orientation') === 'vertical';
     const decoration = mountSelectionPill(track, { vertical });
@@ -240,13 +249,72 @@
     }, on);
     return () => { abort.abort(); itemObserver.disconnect(); decoration.dispose(); };
   }
+  // Opt in on a few rounded surfaces. CSS remains sufficient without SVG or JS.
+  function optics(element) {
+    if (!global.GlassLens || !global.CSS?.supports('backdrop-filter: blur(1px)') &&
+        !global.CSS?.supports('-webkit-backdrop-filter: blur(1px)')) return () => {};
+    const id = element.dataset.glassBackdrop;
+    const source = id && document.getElementById(id);
+    if (id && !(source instanceof HTMLImageElement)) return () => {};
+    if (!id && !CSS.supports('backdrop-filter', 'url(#lens) blur(1px)')) return () => {};
+    const lens = source ? global.GlassLens.attachImage(element, source) : global.GlassLens.attach(element);
+    let enabled = false, failed = false;
+    function update() {
+      const state = preferences.current();
+      const active = !failed && state.enhanced && !state.reduced &&
+        element.closest('[data-material]')?.dataset.material === 'liquid' &&
+        element.dataset.glassOptics !== 'off';
+      if (!active) {
+        if (enabled) lens.setEnabled(false);
+        enabled = false;
+        return;
+      }
+      // Transformed bounds change on tilt. Only layout size and radius affect the map.
+      const width = element.offsetWidth, height = element.offsetHeight;
+      if (!width || !height) return;
+      const css = getComputedStyle(element).borderTopLeftRadius;
+      const radius = Math.min(css.endsWith('%') ? Math.min(width, height) * parseFloat(css) / 100 : parseFloat(css) || 0,
+        width / 2, height / 2);
+      try {
+        lens.resize(width, height, radius);
+        if (!enabled) lens.setEnabled(true);
+        enabled = true;
+      } catch {
+        failed = true;
+        lens.dispose();
+      }
+    }
+    const preferences = watchMotion(element, update);
+    const changes = new MutationObserver(update);
+    for (let node = element; node; node = node.parentElement) {
+      changes.observe(node, { attributes: true, attributeFilter: ['data-material', 'data-glass-optics', 'data-glass-variant'] });
+    }
+    const resize = new ResizeObserver(update);
+    resize.observe(element);
+    if (source) {
+      resize.observe(source);
+      changes.observe(source, { attributes: true, attributeFilter: ['class', 'style', 'src', 'srcset', 'sizes'] });
+      source.addEventListener('load', update);
+      source.addEventListener('error', update);
+      global.addEventListener('resize', update);
+    }
+    update();
+    return () => {
+      if (source) {
+        source.removeEventListener('load', update);
+        source.removeEventListener('error', update);
+        global.removeEventListener('resize', update);
+      }
+      resize.disconnect(); changes.disconnect(); preferences.dispose(); lens.dispose();
+    };
+  }
   function mount(root = document) {
     const cleanups = [];
     const all = selector => [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)];
-    for (const [selector, controller] of [['[data-glass-card]', card], ['[data-glass-tabs]', tabs]]) {
+    for (const [selector, controller, mounted] of controllers) {
       all(selector).forEach(element => {
         if (mounted.has(element)) return;
-        const dispose = controller(element); mounted.set(element, dispose);
+        const dispose = controller(element); mounted.add(element);
         cleanups.push(() => { dispose(); mounted.delete(element); });
       });
     }

@@ -73,6 +73,46 @@
   observer.observe(document.documentElement, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:attributes });
   $('#language-toggle').addEventListener('click', () => setLanguage(language === 'en' ? 'zh-CN' : 'en'));
 
+  // Keep the material lab as the single source of truth, including settings export.
+  function setupPreview() {
+    const blur = $('#blur-range'), optics = $('#optics-toggle');
+    const slider = $('#preview-blur'), toggle = $('#preview-optics');
+    const scene = $('#tide'), originalScene = scene.getAttribute('src');
+    const events = new AbortController();
+    const on = { signal: events.signal };
+    const sync = () => {
+      slider.value = blur.value;
+      slider.style.setProperty('--level', (blur.valueAsNumber / Number(blur.max) * 100) + '%');
+      slider.disabled = $('#change-scene').disabled;
+      toggle.disabled = optics.disabled;
+      toggle.checked = !optics.disabled && optics.checked;
+    };
+    slider.min = blur.min;
+    slider.max = blur.max;
+    slider.addEventListener('input', () => {
+      blur.value = slider.value;
+      blur.dispatchEvent(new Event('input', { bubbles: true }));
+    }, on);
+    toggle.addEventListener('change', () => {
+      optics.checked = toggle.checked;
+      optics.dispatchEvent(new Event('change', { bubbles: true }));
+    }, on);
+    blur.addEventListener('input', sync, on);
+    optics.addEventListener('change', sync, on);
+    $$('[name="material"], [name="quick-material"]').forEach(input => input.addEventListener('change', sync, on));
+    $('#reset-style').addEventListener('click', sync, on);
+    const preferences = new MutationObserver(sync);
+    for (const control of [optics, $('#change-scene')]) {
+      preferences.observe(control, { attributes: true, attributeFilter: ['disabled'] });
+    }
+    $('#change-scene').addEventListener('click', () => {
+      scene.src = scene.classList.contains('dusk') ? 'dusk.svg' : originalScene;
+    }, on);
+    sync();
+    return () => { events.abort(); preferences.disconnect(); };
+  }
+  const disposePreview = setupPreview();
+
   const catalog = [
     {zh:'按钮与图标',en:'Buttons and icons',keys:'button icon loading disabled 按钮 图标 加载 禁用',id:'buttons-title',panel:'components'},
     {zh:'选择与开关',en:'Selection and switches',keys:'checkbox radio switch chip 单选 复选 开关 标签',id:'options-title',panel:'components'},
@@ -85,7 +125,7 @@
     {zh:'分页',en:'Pagination',keys:'pagination page list 分页 列表',id:'pagination-demo',panel:'components'},
     {zh:'面包屑',en:'Breadcrumbs',keys:'breadcrumb navigation 面包屑 路径 导航',id:'breadcrumb-demo',panel:'components'},
     {zh:'折叠面板',en:'Accordion',keys:'accordion disclosure faq details 折叠 展开 问答',id:'accordion-demo',panel:'components'},
-    {zh:'四种玻璃材质',en:'Four glass materials',keys:'frosted clear tinted prism blur material 磨砂 清透 染色 棱镜 模糊 材质',id:'panel-materials',panel:'materials'},
+    {zh:'五种玻璃材质',en:'Five glass materials',keys:'液态玻璃 Liquid Glass Apple iOS macOS frosted clear tinted prism blur material 磨砂 清透 染色 棱镜 模糊 材质',id:'panel-materials',panel:'materials'},
     {zh:'图片折射透镜',en:'Refractive image lens',keys:'image lens refraction 图片 折射 透镜',id:'lens-experiment',panel:'materials'},
     {zh:'滑动导航胶囊',en:'Sliding navigation pills',keys:'pill spring tabs navigation motion 胶囊 回弹 导航 动画',id:'demo-tabs',panel:'motion'},
     {zh:'画质与无障碍',en:'Quality and accessibility',keys:'quality accessibility contrast motion transparency 画质 质量 无障碍 高对比 减少动态 透明',id:'quality-select',panel:'motion'},
@@ -126,12 +166,17 @@
     const tab = $(`#tab-${panel}`); if(tab) tab.click();
     const element = document.getElementById(target); if(!element) return;
     requestAnimationFrame(() => {
-      element.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'center'});
+      const category = element === $('#showcase') || element.matches('#showcase > [role="tabpanel"]');
+      const destination = category ? $('#showcase') : element;
+      const { reduced } = spotlightPreferences.current();
+      destination.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: category ? 'start' : 'center' });
       if (focus) { if (!element.matches('input,button,a,select,textarea,[tabindex]')) element.tabIndex = -1; element.focus({preventScroll:true}); }
+      if (category) return;
       $$('.site-highlight').forEach(node=>node.classList.remove('site-highlight'));
       element.classList.add('site-highlight'); clearTimeout(highlightTimer); highlightTimer = setTimeout(()=>element.classList.remove('site-highlight'),1700);
     });
   }
+  $('.hero-actions a[href="#showcase"]').dataset.openPanel = 'components';
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-open-panel]'); if(!link) return;
     const target = link.getAttribute('href').slice(1); if(!document.getElementById(target)) return;
@@ -153,7 +198,7 @@
   $('#page-prev').addEventListener('click',()=>renderPage(currentPage-1));$('#page-next').addEventListener('click',()=>renderPage(currentPage+1)); renderPage(1);
   function settingsJSON() {
     const root=document.documentElement, styles=getComputedStyle(root);
-    return JSON.stringify({theme:root.dataset.theme,material:root.dataset.material,blur:styles.getPropertyValue('--g-blur').trim(),glow:styles.getPropertyValue('--g-glow').trim(),quality:root.dataset.glassQuality||'full',transparency:root.dataset.glassTransparency||'auto',motion:root.dataset.glassMotion||'on'},null,2);
+    return JSON.stringify({theme:root.dataset.theme,material:root.dataset.material,...(root.dataset.material === 'liquid' ? {optics:$('#optics-toggle').checked} : {}),blur:styles.getPropertyValue('--g-blur').trim(),glow:styles.getPropertyValue('--g-glow').trim(),quality:root.dataset.glassQuality||'full',transparency:root.dataset.glassTransparency||'auto',motion:root.dataset.glassMotion||'on'},null,2);
   }
   function settingsFeedback(message) {
     $('#action-menu').open=false;$('#action-menu summary').focus();
@@ -209,7 +254,7 @@
   });
   updateSpotlightStatus();
   const disposeDemo=window.GlassDemo.dispose.bind(window.GlassDemo);
-  window.GlassDemo.dispose=function(){disposeDemo();observer.disconnect();spotlightPreferences.dispose();spotlightStyleObserver.disconnect();spotlightHost.removeEventListener('pointerenter',enterSpotlight);spotlightHost.removeEventListener('pointerleave',leaveSpotlight);spotlightHost.removeEventListener('pointercancel',leaveSpotlight);window.removeEventListener('blur',leaveSpotlight);clearTimeout(highlightTimer);clearTimeout(settingsToastTimer);};
+  window.GlassDemo.dispose=function(){disposePreview();disposeDemo();observer.disconnect();spotlightPreferences.dispose();spotlightStyleObserver.disconnect();spotlightHost.removeEventListener('pointerenter',enterSpotlight);spotlightHost.removeEventListener('pointerleave',leaveSpotlight);spotlightHost.removeEventListener('pointercancel',leaveSpotlight);window.removeEventListener('blur',leaveSpotlight);clearTimeout(highlightTimer);clearTimeout(settingsToastTimer);};
   window.GlassSite={setLanguage,translate,get language(){return language;},visit};
   const hash=decodeURIComponent(location.hash.slice(1));
   const item=catalog.find(entry=>entry.id===hash);if(item)visit(item.id,item.panel,false);

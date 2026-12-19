@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#24337c"/>
+      <stop offset=".22" stop-color="#af68bf"/>
+      <stop offset=".43" stop-color="#ff957c"/>
+      <stop offset=".57" stop-color="#ffe0a1"/>
+      <stop offset="1" stop-color="#fb8c81"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff8aa" stop-opacity=".94"/>
+      <stop offset=".33" stop-color="#ffaa60" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#ff878d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffce2"/><stop offset="1" stop-color="#ffd77e"/>
+    </linearGradient>
+    <linearGradient id="peach" x2=".76" y2=".9">
+      <stop stop-color="#b44293"/><stop offset=".44" stop-color="#fa7177"/><stop offset=".75" stop-color="#ffa37e"/>
+    </linearGradient>
+    <linearGradient id="blush" x2=".64" y2="1">
+      <stop stop-color="#e53981"/><stop offset=".58" stop-color="#bc467b"/><stop offset="1" stop-color="#ff885e"/>
+    </linearGradient>
+    <linearGradient id="violet" x1=".9" y1="0" x2=".1" y2=".6">
+      <stop stop-color="#ae3974"/><stop offset=".41" stop-color="#702c84"/><stop offset=".84" stop-color="#313578"/>
+    </linearGradient>
+    <linearGradient id="lake" x1=".32" x2="1" y2=".25">
+      <stop stop-color="#331347"/><stop offset=".38" stop-color="#622765"/>
+      <stop offset=".71" stop-color="#ab5386"/><stop offset="1" stop-color="#df686a"/>
+    </linearGradient>
+    <linearGradient id="night" x2="1" y2=".58">
+      <stop stop-color="#572468"/><stop offset=".65" stop-color="#231e54"/><stop offset="1" stop-color="#120f30"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1440v820H0z" fill="url(#sky)"/>
+  <ellipse cx="874" cy="278" rx="438" ry="342" fill="url(#glow)"/>
+  <circle cx="874" cy="278" r="81" fill="url(#sun)"/>
+  <path d="M0 371Q158 269 310 321T578 322C746 218 840 401 968 327S1160 185 1270 274T1440 249V820H0Z" fill="url(#peach)"/>
+  <path d="M0 163Q170 267 311 208C458 146 544 319 665 308S805 366 960 384Q1160 422 1440 323V820H0Z" fill="url(#blush)"/>
+  <path d="M0 485Q320 368 566 433C780 483 897 400 1048 377S1218 253 1355 284Q1397 292 1440 279V820H0Z" fill="url(#violet)"/>
+  <path d="M0 264C214 235 434 351 618 393C790 433 854 544 1048 537S1244 401 1440 449V820H0Z" fill="url(#lake)"/>
+  <path d="M0 506C399 412 508 390 716 511S989 612 1157 519Q1330 420 1440 411V820H0Z" fill="url(#night)"/>
+  <path d="M0 538Q342 383 585 529T979 633Q1292 507 1440 570V820H0Z" fill="#161230"/>
+</svg>
