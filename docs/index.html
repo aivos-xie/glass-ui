@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark" data-material="frosted">
+<html lang="zh-CN" data-theme="dark" data-material="liquid">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,15 +7,15 @@
   <meta name="description" content="Glass UI：可交互的磨砂、液态与染色玻璃组件样板。">
   <title>Glass UI · 玻璃组件交互展厅</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='6' y='6' width='28' height='28' rx='9' fill='%23887be0'/%3E%3Cpath d='M13 21h14M20 14v14' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="glass.css?v=20261121-dark-glass">
-  <link rel="stylesheet" href="demo.css?v=20261121-dark-glass">
-  <link rel="stylesheet" href="site.css?v=20261121-dark-glass">
-  <script src="lens-map.js" defer></script>
-  <script src="glass.js" defer></script>
+  <link rel="stylesheet" href="glass.css?v=20261219-liquid">
+  <link rel="stylesheet" href="demo.css?v=20261219-liquid">
+  <link rel="stylesheet" href="site.css?v=20261219-liquid">
+  <script src="lens-map.js?v=20261219-liquid" defer></script>
+  <script src="glass.js?v=20261219-liquid" defer></script>
   <script src="image-lens.js" defer></script>
-  <script src="demo.js" defer></script>
-  <script src="locale.js?v=20261121-presets" defer></script>
-  <script src="site.js?v=20261121-dark-glass" defer></script>
+  <script src="demo.js?v=20261219-liquid" defer></script>
+  <script src="locale.js?v=20261219-liquid" defer></script>
+  <script src="site.js?v=20261219-liquid" defer></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -31,6 +31,12 @@
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-scene" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="4"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2c-2 3-7 8-7 12a7 7 0 1 0 14 0c0-4-5-9-7-12Z"/><path d="M8.5 14a4 4 0 0 0 3 3.5"/></symbol>
+    <symbol id="i-frost" viewBox="0 0 24 24"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.6 10.6l4-1-1-4m14 7.8-4 1 1 4M3.34 17 20.66 7M3.6 13.4l4 1-1 4m14-7.8-4-1 1-4"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.8 11a5.3 5.3 0 0 1 4-4.2m6.5 6.2a5.3 5.3 0 0 1-1.7 3"/></symbol>
+    <symbol id="i-tint" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="6"/><circle cx="8.5" cy="15" r="6"/><circle cx="15.5" cy="15" r="6"/></symbol>
+    <symbol id="i-prism" viewBox="0 0 24 24"><path d="m3 10 4-6h10l4 6-9 11-9-11Zm0 0h18M9 10l3-6 3 6-3 11Z"/></symbol>
   </svg>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
   <a class="skip-link g-button" href="#showcase">跳到组件展示</a>
@@ -42,28 +48,40 @@
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <span class="eyebrow"><i></i> GLASS INTERFACE SYSTEM</span>
-          <h1 id="hero-title">让界面，<br><span>透一点光。</span></h1>
-          <p class="hero-description">柔和的磨砂，流动的光，恰到好处的回弹。<br>从一个按钮，到一整套轻盈的界面。</p>
-          <div class="hero-actions"><a href="#showcase" class="g-button g-button--primary">探索组件 <svg class="g-icon"><use href="#i-arrow"/></svg></a><span class="hero-meta">原生实现 <b>·</b> 零外部依赖</span></div>
-          <div class="hero-stats"><div><strong>04</strong><span>材质预设</span></div><div><strong>25+</strong><span>组件与变体</span></div><div><strong>≤4°</strong><span>轻倾斜交互</span></div></div>
+          <span class="eyebrow"><i></i> LIQUID GLASS</span>
+          <h1 id="hero-title">液态玻璃</h1>
+          <p class="hero-description">让背景透过控件，让光线在边缘弯折。<br>轻点图标，切换五种玻璃材质。</p>
+          <div class="hero-actions">
+            <a href="#showcase" class="g-button g-button--primary">探索组件 <svg class="g-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <button class="g-button" id="change-scene" type="button"><svg class="g-icon" aria-hidden="true"><use href="#i-scene"/></svg>更换背景</button>
+          </div>
         </div>
         <div class="hero-preview" aria-label="玻璃卡片交互预览">
-          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
-          <span class="floating-note note-top">SOFT LIGHT · REAL DEPTH</span>
+          <img class="tide" id="tide" src="tide.svg" alt="" aria-hidden="true">
           <div data-glass-card id="hero-card">
-            <article class="glass focus-card" data-glass-face>
+            <article class="glass focus-card" data-glass-face data-glass-optics data-glass-backdrop="tide" data-glass-variant="clear">
               <span class="glass__light" aria-hidden="true"></span><span class="glass__edge" aria-hidden="true"></span>
               <div class="glass__content">
-                <div class="row between"><span class="app-icon"><svg class="g-icon"><use href="#i-spark"/></svg></span><span class="g-badge g-badge--success">● 一切就绪</span></div>
-                <div class="focus-copy"><span class="tiny-label">YOUR QUIET SPACE</span><h2>专注于，<br>此刻的美好。</h2><p>留一点空间，让灵感自然发生。</p></div>
-                <div class="focus-setting"><div><strong>专注模式</strong><span>为重要的事，保持安静</span></div><label class="g-option"><input class="g-switch" id="focus-switch" type="checkbox" role="switch" checked aria-label="专注模式"></label></div>
-                <div class="focus-progress"><div class="row between"><span>今日进度</span><strong id="focus-value">68%</strong></div><progress class="g-progress" id="focus-progress" value="68" max="100" aria-label="今日进度">68%</progress></div>
+                <div class="focus-setting">
+                  <span class="focus-moon" aria-hidden="true"><svg class="g-icon"><use href="#i-moon"/></svg></span>
+                  <h2>专注模式</h2>
+                  <label class="g-option"><input class="g-switch" id="focus-switch" type="checkbox" role="switch" checked aria-label="专注模式"></label>
+                </div>
+                <div class="focus-progress">
+                  <div><strong id="focus-value">68%</strong><span>今日进度</span></div>
+                  <progress class="g-progress" id="focus-progress" value="68" max="100" aria-label="今日进度">68%</progress>
+                </div>
               </div>
             </article>
           </div>
-          <div class="glass floating-tile"><div class="stacked-circles" aria-hidden="true"><i></i><i></i><i></i></div><div><strong>细节，恰到好处。</strong><span>把光标移到卡片上试试</span></div></div>
-          <span class="floating-note note-bottom">FROSTED / INTERACTIVE</span>
+          <div class="g-segment material-dock" role="radiogroup" aria-label="切换玻璃材质" data-glass-optics data-glass-backdrop="tide" data-glass-variant="clear">
+            <span class="g-segment__pill" data-glass-pill aria-hidden="true"></span>
+            <label><input class="sr-only" type="radio" name="quick-material" value="liquid" checked><svg class="g-icon" aria-hidden="true"><use href="#i-drop"/></svg>液态</label>
+            <label><input class="sr-only" type="radio" name="quick-material" value="frosted"><svg class="g-icon" aria-hidden="true"><use href="#i-frost"/></svg>磨砂</label>
+            <label><input class="sr-only" type="radio" name="quick-material" value="clear"><svg class="g-icon" aria-hidden="true"><use href="#i-clear"/></svg>清透</label>
+            <label><input class="sr-only" type="radio" name="quick-material" value="tinted"><svg class="g-icon" aria-hidden="true"><use href="#i-tint"/></svg>染色</label>
+            <label><input class="sr-only" type="radio" name="quick-material" value="prism"><svg class="g-icon" aria-hidden="true"><use href="#i-prism"/></svg>棱镜</label>
+          </div>
         </div>
       </section>
       <section class="component-finder glass" aria-labelledby="finder-title">
@@ -143,8 +161,10 @@
           <div class="search-results glass" id="search-results" hidden role="status" aria-live="polite"></div>
         </div>
         <div role="tabpanel" id="panel-materials" aria-labelledby="tab-materials" tabindex="0" hidden>
-          <div class="materials-grid"><section class="glass specimen"><div class="specimen-top"><span>THE MATERIAL PALETTE</span><svg class="g-icon"><use href="#i-spark"/></svg></div><h3>同一束光，四种质感。</h3><p>选择预设，整页组件同步变化。</p><fieldset class="reset-fieldset material-options"><legend class="sr-only">选择玻璃材质</legend><label><input type="radio" name="material" value="frosted" checked><span class="material-swatch swatch-frost"></span><strong>磨砂</strong><small>安静、柔和、适合内容</small></label><label><input type="radio" name="material" value="clear"><span class="material-swatch swatch-clear"></span><strong>清透</strong><small>轻盈、通透、边缘更鲜明</small></label><label><input type="radio" name="material" value="tinted"><span class="material-swatch swatch-tint"></span><strong>染色</strong><small>淡紫色调，统一品牌感</small></label><label><input type="radio" name="material" value="prism"><span class="material-swatch swatch-prism"></span><strong>棱镜</strong><small>窄幅彩边，点到为止</small></label></fieldset>
-            <div class="g-field"><div class="row between"><label for="blur-range" class="g-label">背景模糊</label><output id="blur-value" for="blur-range">18px</output></div><input class="g-range" id="blur-range" type="range" min="0" max="32" value="18"></div><div class="g-field"><div class="row between"><label for="glow-range" class="g-label">追光强度</label><output id="glow-value" for="glow-range">13%</output></div><input class="g-range" id="glow-range" type="range" min="0" max="30" value="13"></div>
+          <div class="materials-grid"><section class="glass specimen"><div class="specimen-top"><span>THE MATERIAL PALETTE</span><svg class="g-icon"><use href="#i-spark"/></svg></div><h3>同一束光，五种质感。</h3><p>选择预设，整页组件同步变化。</p><fieldset class="reset-fieldset material-options"><legend class="sr-only">选择玻璃材质</legend><label class="liquid-option"><input type="radio" name="material" value="liquid" checked><span class="material-swatch swatch-liquid"></span><strong>液态玻璃</strong><small>背景透亮，边缘随光变化</small></label><label><input type="radio" name="material" value="frosted"><span class="material-swatch swatch-frost"></span><strong>磨砂</strong><small>安静、柔和、适合内容</small></label><label><input type="radio" name="material" value="clear"><span class="material-swatch swatch-clear"></span><strong>清透</strong><small>轻盈、通透、边缘更鲜明</small></label><label><input type="radio" name="material" value="tinted"><span class="material-swatch swatch-tint"></span><strong>染色</strong><small>淡紫色调，统一品牌感</small></label><label><input type="radio" name="material" value="prism"><span class="material-swatch swatch-prism"></span><strong>棱镜</strong><small>窄幅彩边，点到为止</small></label></fieldset>
+            <div class="g-field"><div class="row between"><label for="blur-range" class="g-label">背景模糊</label><output id="blur-value" for="blur-range">10px</output></div><input class="g-range" id="blur-range" type="range" min="0" max="32" value="10"></div><div class="g-field"><div class="row between"><label for="glow-range" class="g-label">追光强度</label><output id="glow-value" for="glow-range">13%</output></div><input class="g-range" id="glow-range" type="range" min="0" max="30" value="13"></div>
+            <label class="g-option row between"><span>首屏液态玻璃边缘折射</span><input class="g-switch" id="optics-toggle" type="checkbox" role="switch" checked></label>
+            <p class="g-hint">仅用于液态材质。实际折射取决于浏览器，其他环境保留高光和透明底色。</p>
           </section><section class="glass specimen lens-specimen"><div class="specimen-top"><span>EDGE REFRACTION</span><span class="g-badge">可选增强</span></div><h3>看见，玻璃的边缘。</h3><p>移动光标，或用滑块控制透镜的位置。</p>
             <div class="lens-experiment" id="lens-experiment"><img data-glass-source src="grid.svg" alt="用于对比折射的网格与文字背景" width="700" height="240"><div class="lens-window" data-glass-lens aria-hidden="true"></div></div>
             <div class="g-field"><div class="row between"><label for="lens-position">透镜水平位置</label><output id="lens-position-value" for="lens-position">50%</output></div><input id="lens-position" class="g-range" type="range" min="0" max="100" value="50"></div>
@@ -162,9 +182,12 @@
       </section>
       <section class="usage-section" id="usage" aria-labelledby="usage-title"><div class="section-heading"><div><span class="eyebrow">MAKE SOMETHING LIGHT</span><h2 id="usage-title">从一个组件，开始。</h2></div><p>零外部依赖，把喜欢的细节带入你的页面。</p></div><div class="usage-grid"><section class="glass specimen"><div class="row between"><h3>一个玻璃按钮。</h3><button class="g-button" id="copy-code" type="button">复制代码</button></div><pre class="code-sample"><code id="usage-code">&lt;link rel="stylesheet" href="glass.css"&gt;
 
-&lt;button class="g-button g-button--primary"&gt;
-  Hello, glass.
-&lt;/button&gt;</code></pre><p id="copy-status" class="g-hint" role="status" aria-live="polite">代码使用本展示站的 glass.css。</p></section><section class="glass specimen"><h3>轻盈，也有分寸。</h3><p>用材质建立层次，用明确状态保持可用。</p><div class="token-list"><div><span>圆角</span><strong>16–30px</strong></div><div><span>模糊</span><strong>6–18px</strong></div><div><span>卡片倾角</span><strong>≤4°</strong></div></div><div class="row wrap"><a class="g-button g-button--primary" href="https://github.com/aivos-xie/glass-ui" target="_blank" rel="noopener">查看站点源码 ↗</a><a class="g-button" href="glass.css" download>下载样式</a><a class="g-button" href="presets/index.html">试用组件预设</a></div><p class="usage-note">图片透镜折射仅针对已知图片，实际效果随浏览器而异；基础磨砂始终独立可用。</p></section></div></section>
+&lt;div data-material="liquid"&gt;
+  &lt;button type="button" class="g-button"
+          data-glass-variant="clear"&gt;
+    Hello, glass.
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre><p id="copy-status" class="g-hint" role="status" aria-live="polite">代码使用本展示站的 glass.css。</p></section><section class="glass specimen"><h3>轻盈，也有分寸。</h3><p>用材质建立层次，用明确状态保持可用。</p><div class="token-list"><div><span>圆角</span><strong>16–30px</strong></div><div><span>模糊</span><strong>3–18px</strong></div><div><span>卡片倾角</span><strong>≤4°</strong></div></div><div class="row wrap"><a class="g-button g-button--primary" href="https://github.com/aivos-xie/glass-ui" target="_blank" rel="noopener">查看站点源码 ↗</a><a class="g-button" href="glass.css?v=20261219-liquid" download>下载样式</a><a class="g-button" href="presets/index.html">试用组件预设</a></div><p class="usage-note">图片透镜折射仅针对已知图片，实际效果随浏览器而异；基础磨砂始终独立可用。</p></section></div></section>
       <section class="closing"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><p>材质是起点。<strong>细节让它成为体验。</strong></p><span>GLASS UI / LIVE PLAYGROUND</span></section>
     </main>
     <footer><span>Glass UI · 可复用的玻璃界面语言</span><a href="https://github.com/aivos-xie/glass-ui" target="_blank" rel="noopener">GitHub · 查看源码 ↗</a></footer>

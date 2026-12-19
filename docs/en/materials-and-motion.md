@@ -10,6 +10,40 @@ Glass needs visible background detail. A transparent white card on solid white p
 
 Components still need a backdrop after scrolling. Avoid using a fixed-height hero decoration as the only background for a whole glass page. Use a fixed static backdrop or regional scenes, then recheck coverage after panel changes and content edits. Backgrounds provide light and color cues; foreground text remains clear and opaque.
 
+## Transparent Liquid Glass for iOS and macOS styling
+
+Identify what actually passes behind the controls. Keep the image, color bands or scrolling content continuous through the center and bend it along a narrow rim. Pair opposing highlights with a shaded inner lip and a short contact shadow. Keep edges visible at rest. Use the product’s own scene. The colorful waves in the demo are for comparison.
+
+| Scene | Web starting point | Adaptation |
+| --- | --- | --- |
+| Floating actions, playback controls and short labels over artwork | Set `data-material="liquid"` on a container and `data-glass-variant="clear"` on the control. Blur starts at 3px with a white film at .09 in light and .065 in dark mode | Add a local scrim on variable backgrounds. The dark example uses a .29 navy scrim with extra shading behind the progress label. In light mode use .32 white on the card and .41 on the dock |
+| Navigation or toolbars over changing content | Use the same container and omit the variant for regular glass. Start with 10px blur, light alpha .31 and dark .24 | Check scrolling, selected and disabled states. Strengthen the scrim when needed |
+| Sidebars, dialogs and long text | Keep the content surface stable. Use `--g-panel-film` for dialogs | Prioritize readable text. Avoid blurring each list row independently |
+
+Extract the theme, scoped controls and fallback rules from [glass.css](../../assets/demo/glass.css). Put the material on an **ancestor** of the control. Preserve the real button, events and focus. This example only needs CSS.
+
+```html
+<div data-material="liquid">
+  <button class="g-button" data-glass-variant="clear" type="button">Play</button>
+</div>
+```
+
+For refraction, put a decorative image with a unique ID in the same scrolling container. Replace `cover` with that ID. Load [lens-map.js](../../assets/demo/lens-map.js) before [glass.js](../../assets/demo/glass.js). Call `const dispose = GlassUI.mount(container)` after layout and `dispose()` on unmount. Keep the `.glass__content` and `.glass__refraction` rules to position the generated SVG below the foreground. Only the rim receives displacement.
+
+```html
+<div data-material="liquid" style="position:relative">
+  <img id="cover" src="tide.svg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+  <div class="glass" data-glass-variant="clear" data-glass-optics data-glass-backdrop="cover">
+    <div class="glass__content"><!-- Retain existing controls and padding --></div>
+  </div>
+</div>
+```
+
+- Use a borderless, co-scrolling image with a stable relative position. The adapter supports `fill` or centered `cover`. See [tide.svg](../../assets/demo/tide.svg). Check alignment on image swaps, viewport resizing and control resizing. Rotation, independent scrolling or video requires host coordinate mapping and sampling.
+- For general content, keep the CSS base. Using `data-glass-optics` alone attempts SVG backdrop displacement. Browsers can accept the syntax and skip the effect. Retain the translucent fill and directional highlights. Never clone interactive DOM.
+- Toggle `data-glass-optics="off"` and `"on"` at the same position. Verify bending at the rim and a stable center and labels. Balanced quality and reduced motion disable displacement. Reduced transparency, static quality, forced colors and increased contrast use solid surfaces.
+- For native apps, consult [platform adapters](platform-adapters.md). Web approximates the appearance. Report the actual devices, engines and observed results separately.
+
 ## Starting presets
 
 | Material | Use | Light surface alpha | Blur | Edges and refraction |

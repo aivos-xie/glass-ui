@@ -89,6 +89,92 @@ async function run(name) {
   try {
     await page.goto(url);
     await check('Local resources and offline-capable payload', async () => { assert.equal(await page.title(), args.site ? 'Glass UI · 玻璃组件交互展厅' : 'Glass UI · 让界面透一点光'); assert.deepEqual(errors, []); assert.deepEqual(external, []); });
+    await check('Liquid Glass bends the known image only at the rim', async () => {
+      assert.equal(await page.locator('html').getAttribute('data-material'), 'liquid');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(350);
+      const results = {};
+      for (const selector of ['.focus-card', '.material-dock']) {
+        const surface = page.locator(selector);
+        const image = surface.locator('.glass__refraction image');
+        const filter = await image.getAttribute('filter', { timeout: 3000 });
+        assert.match(filter, /^url\(#glass-lens-\d+\)$/);
+        const displacement = page.locator(filter.slice(4, -1) + ' feDisplacementMap');
+        const original = await displacement.getAttribute('scale');
+        assert.ok(Number(original) > 0);
+        const bent = await surface.screenshot({ path: path.join(output, `${name}${selector}.png`) });
+        // Isolate displacement. Keep the same image, film, highlights and blur for both shots.
+        let flat;
+        try {
+          await displacement.evaluate(el => el.setAttribute('scale', '0'));
+          await page.waitForTimeout(160);
+          flat = await surface.screenshot();
+        } finally {
+          await displacement.evaluate((el, value) => el.setAttribute('scale', value), original);
+        }
+        const { width, height } = PNG.sync.read(bent);
+        const all = pixelDifference(bent, flat);
+        const center = pixelDifference(bent, flat, { x: 40, y: 24, width: width - 80, height: height - 48 });
+        assert.ok(all.changed > 50 && center.changed === 0, JSON.stringify({ selector, all, center }));
+        results[selector] = { changed: all.changed, centerChanged: center.changed };
+      }
+      return results;
+    });
+    await check('Dock radios, lab, scene changes and reusable maps stay in sync', async () => {
+      const dock = page.locator('.material-dock');
+      const backdrop = page.locator('#tide');
+      const maps = () => page.locator('feImage').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+      const original = await maps();
+      const x = () => page.locator('.focus-card .glass__refraction image').getAttribute('x', { timeout: 2500 });
+      const before = await x();
+      await page.locator('#change-scene').click();
+      assert.notEqual(await x(), before);
+      assert.deepEqual(await maps(), original);
+      await page.locator('#change-scene').click();
+      assert.equal(await x(), before);
+      assert.ok(await backdrop.isVisible());
+      await dock.locator('input:checked').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.ok(await page.locator('[name="material"][value="frosted"]').isChecked());
+      assert.equal(await page.locator('.glass__refraction').count(), 0);
+      await dock.locator('label').first().click();
+      // A spring can take more frames under load. Measure the settled position.
+      await page.waitForFunction(() => window.__glassFrames.size === 0, null, { polling: 50, timeout: 5000 });
+      assert.ok(await page.locator('[name="material"][value="liquid"]').isChecked());
+      assert.equal(await page.locator('#blur-value').textContent(), '10px');
+      const offset = await dock.evaluate(el => {
+        const selected = el.querySelector('input:checked').parentElement.getBoundingClientRect();
+        const pill = el.querySelector('[data-glass-pill]').getBoundingClientRect();
+        return Math.max(Math.abs(selected.left - pill.left), Math.abs(selected.width - pill.width));
+      });
+      assert.ok(offset <= 1, String(offset));
+    });
+    await check('Liquid optics respect motion, quality and transparency while controls still work', async () => {
+      const count = () => page.locator('.glass__refraction').count();
+      const root = page.locator('html');
+      assert.equal(await count(), 2);
+      for (const [key, value] of [['data-glass-quality', 'balanced'], ['data-glass-quality', 'static'],
+        ['data-glass-transparency', 'reduced'], ['data-no-blur', ''], ['data-glass-motion', 'off']]) {
+        try {
+          await root.evaluate((el, [k, v]) => el.setAttribute(k, v), [key, value]);
+          assert.equal(await count(), 0);
+          if (['reduced','static',''].includes(value)) {
+            assert.equal(await page.locator('.material-dock').evaluate(el => getComputedStyle(el).backdropFilter), 'none');
+          }
+        } finally {
+          await root.evaluate((el, k) => el.removeAttribute(k), key);
+        }
+        assert.equal(await count(), 2);
+      }
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      try {
+        await page.waitForFunction(() => !document.querySelector('.glass__refraction'), null, { timeout: 3000 });
+        await page.locator('#focus-switch').uncheck({ timeout: 3000 });
+        await page.locator('#focus-switch').check({ timeout: 3000 });
+      } finally {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+      }
+    });
     await check('4 degree total tilt over 6561 points', async () => {
       const assertTheme=async dark=>{
         assert.equal(await page.locator('html').getAttribute('data-theme'),dark?'dark':'light');
@@ -161,7 +247,11 @@ async function run(name) {
       await page.getByRole('button', { name: '显示使用提示', exact: true }).focus(); assert.ok(await page.locator('#tip-content').isVisible()); await page.keyboard.press('Escape'); assert.ok(!(await page.locator('#tip-content').isVisible()));
     });
     await check('Material presets and blur controls', async () => {
-      await tab('材质实验室').click(); for (const value of ['clear', 'tinted', 'prism', 'frosted']) { await page.locator(`[name="material"][value="${value}"]`).check(); assert.equal(await page.$eval('html', el => el.dataset.material), value); }
+      await tab('材质实验室').click(); for (const value of ['clear', 'tinted', 'prism', 'frosted','liquid']) { await page.locator(`[name="material"][value="${value}"]`).check(); assert.equal(await page.$eval('html', el => el.dataset.material), value); }
+      await page.locator('#optics-toggle').uncheck();
+      assert.equal(await page.locator('.glass__refraction').count(), 0);
+      await page.locator('#optics-toggle').check();
+      assert.equal(await page.locator('.glass__refraction').count(), 2);
       await page.locator('#blur-range').focus(); await page.keyboard.press('Home'); assert.equal(await page.locator('#blur-value').textContent(), '0px'); await page.locator('[name="material"][value="clear"]').check(); await page.locator('[name="material"][value="frosted"]').check();
     });
     await check('Known-image refraction changes rim pixels', async () => {
@@ -209,7 +299,9 @@ async function run(name) {
     });
     await check('Idle RAF and controller disposal', async () => {
       await page.mouse.move(5, 5); await page.waitForTimeout(1700); assert.equal(await page.evaluate(() => __glassFrames.size), 0);
-      await page.evaluate(() => GlassDemo.dispose()); const before = await page.locator('#hero-card [data-glass-face]').getAttribute('style');
+      await page.evaluate(() => GlassDemo.dispose());
+      assert.equal(await page.locator('.glass__refraction, filter[id^="glass-lens-"]').count(), 0);
+      const before = await page.locator('#hero-card [data-glass-face]').getAttribute('style');
       await page.locator('#hero-card').dispatchEvent('pointermove', { clientX: 100, clientY: 100, pointerType: 'mouse' }); await page.waitForTimeout(50);
       assert.equal(await page.locator('#hero-card [data-glass-face]').getAttribute('style'), before); assert.equal(await page.evaluate(() => __glassFrames.size), 0);
     });

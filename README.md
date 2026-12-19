@@ -4,7 +4,11 @@
 
 **[在线体验玻璃组件 →](https://aivos-xie.github.io/glass-ui/)** · 支持中英文、深浅主题、材质调节和完整交互。
 
-[下载完整 Skill 压缩包](https://github.com/aivos-xie/glass-ui/releases/latest/download/glass-ui.zip) · 解压后先阅读 `glass-ui/INSTALL.md`，按当前 Agent 的方式安装。
+[下载已发布的 Skill](https://github.com/aivos-xie/glass-ui/releases/latest/download/glass-ui.zip) · 要体验当前分支，请用 GitHub 的 **Code → Download ZIP**，解压后直接打开 `assets/demo/index.html`。安装方式见 [INSTALL.md](INSTALL.md)。
+
+![液态玻璃专注卡片与五种可切换的材质](docs/preview-liquid.jpg)
+
+[手机效果](docs/preview-liquid-mobile.jpg) · [浅色效果](docs/preview-liquid-light.jpg) · [Web 材质配方](references/materials-and-motion.md) · [SwiftUI 控件组](assets/adapters/swiftui/LiquidGlassControls.swift)
 
 [直接体验追光与 3D 卡片](https://aivos-xie.github.io/glass-ui/#spotlight-demo)：观察卡片内部跟光、局部边框高光、最多 4° 的倾斜和移出复原。
 
@@ -46,7 +50,9 @@ npx --yes skills@1.9.0 add aivos-xie/glass-ui --skill glass-ui --agent claude-co
 
 ## 使用
 
-安装后可以直接说：
+安装后可以直接说
+
+> 用 $glass-ui 把底部导航和悬浮按钮改成 iOS 或 macOS 风格的透明液态玻璃。让背景色带在圆角处弯折，图标和文字保持清晰，保留现有点击、键盘操作和选中状态。
 
 > 使用 Glass UI Skill 为当前页面加入磨砂玻璃卡片、追光边框和滑动选中胶囊，保留现有业务行为。
 
@@ -76,11 +82,11 @@ npx --yes skills@1.9.0 add aivos-xie/glass-ui --skill glass-ui --agent claude-co
 
 ## 交互效果
 
-![默认深色玻璃展示站](docs/preview.png?v=20261121-dark-glass)
+点“更换背景”观察专注卡片的圆角，再在下方切换“液态”和“磨砂”。在“材质”面板中单独关闭首屏折射，可以看清边缘与中心的差异。
 
 - **玻璃卡片**：柔和追光、局部边框高光、最高 4° 的整体倾斜和离开复原。
 - **选中胶囊**：沿切换方向拉伸、到位弹性回弹、连续快速切换，前景文字不被拉伸。
-- **组件体系**：磨砂、清透液态、染色、棱镜边缘；覆盖按钮、选项、表单、导航、菜单和弹层。
+- **组件体系**：液态、磨砂、清透、染色、棱镜边缘；覆盖按钮、选项、表单、导航、菜单和弹层。
 - **可用性**：键盘、触屏、减少动态效果、强制颜色和无模糊回退。
 
 直接打开 [离线演示](assets/demo/index.html)，无需构建，也没有远程字体、图片或脚本。
@@ -91,14 +97,14 @@ npx --yes skills@1.9.0 add aivos-xie/glass-ui --skill glass-ui --agent claude-co
 
 ![真实悬停的追光与 3D 卡片](docs/preview-spotlight.png?v=20261121-dark-glass)
 
-以上为新版展示站的实际截图，默认深色主题。另有[浅色预览](docs/preview-light.png?v=20261121-dark-glass)与[移动端截图](docs/preview-mobile.png?v=20261121-dark-glass)。
+以上三张为此前版本的组件、导航和追光示例。新版液态玻璃见[桌面](docs/preview-liquid.jpg)、[浅色](docs/preview-liquid-light.jpg)和[手机截图](docs/preview-liquid-mobile.jpg)。
 
 ## 增强能力
 
 - **按场景选择渲染**：区分普通磨砂、指定图片折射、任意 DOM backdrop 和需要额外实现的视频/shader；不混用兼容性结论。
 - **可移动图片透镜与纵向导航**：图片层保持对齐，移动时复用位移图；胶囊支持横向、纵向、RTL 和禁用项跳过。
 - **质量与可读性设置**：full / balanced / static 三档，减少透明度、增加对比度和减少动态分别响应。
-- **平台样板**：新增 Flutter SDK 磨砂容器、默认实色的小程序组件，并提供 Apple、Android、桌面和 uni-app 接入指南。
+- **平台样板** 包括 SwiftUI 透明与常规玻璃控件组、Flutter SDK 磨砂容器、默认实色的小程序组件，并提供 Apple、Android、桌面和 uni-app 接入指南。
 - **可重复验证**：附多引擎浏览器测试脚本；实际结果与未验证平台分开记录。
 
 五个参考项目、阅读版本和采用/未采用的思路见[参考记录](references/research-notes.md)。新增实现独立编写，未复制第三方代码或图片。
@@ -134,7 +140,7 @@ agents/openai.yaml           可选 Codex 元数据，其他 Agent 可忽略
 references/                  材质、组件配方、实现与验收规则
 docs/en/                     英文使用指南与技术参考
 assets/demo/                 无依赖 HTML / CSS / JavaScript 样板
-assets/adapters/             Flutter 与小程序基础容器
+assets/adapters/             SwiftUI、Flutter 与小程序样板
 scripts/check_assets.py      资源、引用、基础语义与中英结构对齐检查
 scripts/validate_browser.mjs 可选多引擎回归与截图
 docs/                        演示截图与验证记录
@@ -142,6 +148,10 @@ docs/index.html              GitHub Pages 展示站入口（main 分支 /docs）
 ```
 
 ## 验证
+
+[液态玻璃回归报告](docs/liquid-validation.json)记录了 Chromium、Firefox 和 Playwright WebKit 各 25 项离线检查，以及 Chromium 的 19 项站点检查和 19 项追光卡片检查，共 113 项通过。首屏使用指定图片，分别测量卡片和切换条的边缘折射与中心稳定性。普通网页的任意背景需要按浏览器另行验证。SwiftUI 样板仅做了语法解析，尚未用 Xcode 编译或在真机运行。
+
+以下为此前版本的验证记录。
 
 [在线展示站验证](docs/website-validation.json)：19 项站点检查通过，覆盖默认深色、中英文切换、组件搜索、代码与配置复制、配置下载和响应式布局。[追光卡片验证](docs/card-hover-validation.json)：Edge、Firefox、Playwright WebKit 共 57 项通过，包含真实指针追光、局部边框、倾角限幅与退出复原。[材质与降级验证](docs/material-validation.json)单独记录深色材质及实色回退。复现方法见[展示站说明](docs/website.md)。
 

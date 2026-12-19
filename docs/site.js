@@ -85,7 +85,7 @@
     {zh:'分页',en:'Pagination',keys:'pagination page list 分页 列表',id:'pagination-demo',panel:'components'},
     {zh:'面包屑',en:'Breadcrumbs',keys:'breadcrumb navigation 面包屑 路径 导航',id:'breadcrumb-demo',panel:'components'},
     {zh:'折叠面板',en:'Accordion',keys:'accordion disclosure faq details 折叠 展开 问答',id:'accordion-demo',panel:'components'},
-    {zh:'四种玻璃材质',en:'Four glass materials',keys:'frosted clear tinted prism blur material 磨砂 清透 染色 棱镜 模糊 材质',id:'panel-materials',panel:'materials'},
+    {zh:'五种玻璃材质',en:'Five glass materials',keys:'液态玻璃 Liquid Glass Apple iOS macOS frosted clear tinted prism blur material 磨砂 清透 染色 棱镜 模糊 材质',id:'panel-materials',panel:'materials'},
     {zh:'图片折射透镜',en:'Refractive image lens',keys:'image lens refraction 图片 折射 透镜',id:'lens-experiment',panel:'materials'},
     {zh:'滑动导航胶囊',en:'Sliding navigation pills',keys:'pill spring tabs navigation motion 胶囊 回弹 导航 动画',id:'demo-tabs',panel:'motion'},
     {zh:'画质与无障碍',en:'Quality and accessibility',keys:'quality accessibility contrast motion transparency 画质 质量 无障碍 高对比 减少动态 透明',id:'quality-select',panel:'motion'},
@@ -153,7 +153,7 @@
   $('#page-prev').addEventListener('click',()=>renderPage(currentPage-1));$('#page-next').addEventListener('click',()=>renderPage(currentPage+1)); renderPage(1);
   function settingsJSON() {
     const root=document.documentElement, styles=getComputedStyle(root);
-    return JSON.stringify({theme:root.dataset.theme,material:root.dataset.material,blur:styles.getPropertyValue('--g-blur').trim(),glow:styles.getPropertyValue('--g-glow').trim(),quality:root.dataset.glassQuality||'full',transparency:root.dataset.glassTransparency||'auto',motion:root.dataset.glassMotion||'on'},null,2);
+    return JSON.stringify({theme:root.dataset.theme,material:root.dataset.material,...(root.dataset.material === 'liquid' ? {optics:$('#optics-toggle').checked} : {}),blur:styles.getPropertyValue('--g-blur').trim(),glow:styles.getPropertyValue('--g-glow').trim(),quality:root.dataset.glassQuality||'full',transparency:root.dataset.glassTransparency||'auto',motion:root.dataset.glassMotion||'on'},null,2);
   }
   function settingsFeedback(message) {
     $('#action-menu').open=false;$('#action-menu summary').focus();
