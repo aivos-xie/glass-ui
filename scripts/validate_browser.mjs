@@ -80,6 +80,9 @@ async function run(name) {
     catch (error) { entry.tests.push({ name: label, pass: false, error: error.message }); console.log(`FAIL ${name}: ${label}: ${error.message}`); }
   };
   const tab = label => page.getByRole('tab', { name: label, exact: true });
+  // The spring caps its simulation step on long frames. Measure the settled
+  // position after the last frame, even on a slow software renderer.
+  const waitForIdle = () => page.waitForFunction(() => window.__glassFrames.size === 0, null, { polling: 50, timeout: 5000 });
   const alignment = selector => page.$eval(selector, track => {
     const target = track.querySelector('[aria-selected="true"]').getBoundingClientRect();
     const pill = track.querySelector('[data-glass-pill]').getBoundingClientRect();
@@ -139,7 +142,7 @@ async function run(name) {
       assert.equal(await page.locator('.glass__refraction').count(), 0);
       await dock.locator('label').first().click();
       // A spring can take more frames under load. Measure the settled position.
-      await page.waitForFunction(() => window.__glassFrames.size === 0, null, { polling: 50, timeout: 5000 });
+      await waitForIdle();
       assert.ok(await page.locator('[name="material"][value="liquid"]').isChecked());
       assert.equal(await page.locator('#blur-value').textContent(), '10px');
       const offset = await dock.evaluate(el => {
@@ -201,7 +204,7 @@ async function run(name) {
     });
     await page.screenshot({ path: path.join(output, `${name}-light.png`), fullPage: true });
     await check('Rapid horizontal retarget and settled alignment', async () => {
-      await tab('交互与状态').click(); await tab('高级设置').click(); await page.waitForTimeout(50); await tab('我的').click(); await page.waitForTimeout(45); await tab('功能').click(); await page.waitForTimeout(1200);
+      await tab('交互与状态').click(); await tab('高级设置').click(); await page.waitForTimeout(50); await tab('我的').click(); await page.waitForTimeout(45); await tab('功能').click(); await waitForIdle();
       assert.equal(await page.locator('#demo-tabs [data-glass-pill]').count(), 1); return aligned('#demo-tabs');
     });
     await check('Horizontal keyboard selection and panels', async () => {
@@ -210,11 +213,11 @@ async function run(name) {
     });
     await check('Vertical spring, disabled skip and keyboard', async () => {
       await tab('通用设置').focus(); await page.keyboard.press('ArrowDown'); assert.equal(await tab('外观与主题').getAttribute('aria-selected'), 'true');
-      await page.waitForTimeout(1200); await aligned('#vertical-tabs'); await page.keyboard.press('Home'); await page.waitForTimeout(1000); return aligned('#vertical-tabs');
+      await waitForIdle(); await aligned('#vertical-tabs'); await page.keyboard.press('Home'); await waitForIdle(); return aligned('#vertical-tabs');
     });
     await check('RTL tab navigation and alignment', async () => {
       await page.$eval('#demo-tabs', element => element.dir = 'rtl'); await tab('功能').click(); await page.keyboard.press('ArrowLeft'); assert.equal(await tab('高级设置').getAttribute('aria-selected'), 'true');
-      await page.waitForTimeout(1200); await aligned('#demo-tabs'); await page.$eval('#demo-tabs', element => element.removeAttribute('dir'));
+      await waitForIdle(); await aligned('#demo-tabs'); await page.$eval('#demo-tabs', element => element.removeAttribute('dir'));
     });
     await check('Buttons, disabled loading and pressed states', async () => {
       await tab('组件库').click(); await page.locator('#favorite-button').click(); assert.equal(await page.locator('#favorite-button').getAttribute('aria-pressed'), 'true');
@@ -292,7 +295,7 @@ async function run(name) {
     await check('390px layout, long labels and responsive pill', async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       for (const label of ['组件库', '材质实验室', '交互与状态']) { await tab(label).click(); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)); }
-      await page.waitForTimeout(1100); await aligned('#main-tabs'); await page.screenshot({ path: path.join(output, `${name}-mobile.png`), fullPage: true });
+      await waitForIdle(); await aligned('#main-tabs'); await page.screenshot({ path: path.join(output, `${name}-mobile.png`), fullPage: true });
     });
     await check('Forced-colors boundaries and selection', async () => {
       await page.emulateMedia({ forcedColors: 'active' }); assert.equal(await page.locator('#main-tabs').evaluate(el => getComputedStyle(el).borderTopWidth), '1px'); await page.emulateMedia({ forcedColors: 'none' });
