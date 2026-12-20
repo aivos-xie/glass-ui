@@ -73,45 +73,176 @@
   observer.observe(document.documentElement, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:attributes });
   $('#language-toggle').addEventListener('click', () => setLanguage(language === 'en' ? 'zh-CN' : 'en'));
 
-  // Keep the material lab as the single source of truth, including settings export.
+  // Keep the material lab as the source of truth. The two range controls in the
+  // hero are mirrors, not a second set of settings.
+  const filmDefaults = { liquid: 72, frosted: 48, clear: 84, tinted: 54, prism: 68 };
+  const scenes = [
+    { id: 'alpine', src: 'alpine.webp', label: '当前背景为山湖' },
+    { id: 'tide', src: 'tide.svg', label: '当前背景为海浪' },
+    { id: 'dusk', src: 'dusk.svg', label: '当前背景为日落' }
+  ];
   function setupPreview() {
-    const blur = $('#blur-range'), optics = $('#optics-toggle');
-    const slider = $('#preview-blur'), toggle = $('#preview-optics');
-    const scene = $('#tide'), originalScene = scene.getAttribute('src');
+    const root = document.documentElement, hero = $('.hero'), dock = $('.material-dock');
+    const blur = $('#blur-range'), film = $('#transparency-range'), optics = $('#optics-toggle');
+    const slider = $('#preview-blur'), transparency = $('#preview-transparency'), toggle = $('#preview-optics');
+    const scene = $('#tide'), changeScene = $('#change-scene');
     const events = new AbortController();
     const on = { signal: events.signal };
-    const sync = () => {
-      slider.value = blur.value;
-      slider.style.setProperty('--level', (blur.valueAsNumber / Number(blur.max) * 100) + '%');
-      slider.disabled = $('#change-scene').disabled;
+    const ranges = [[slider, blur, 'px'], [transparency, film, '%']];
+    function sync() {
+      for (const [mirror, control, unit] of ranges) {
+        mirror.value = control.value;
+        mirror.style.setProperty('--level', control.valueAsNumber / Number(control.max) * 100 + '%');
+        const value = control.value + unit;
+        $('#' + mirror.id + '-value').value = value;
+        mirror.setAttribute('aria-valuetext', value);
+        control.setAttribute('aria-valuetext', value);
+        mirror.disabled = changeScene.disabled;
+      }
+      $('.hero-preview').style.setProperty('--film-alpha', (100 - film.valueAsNumber) / 100);
+      $('#transparency-value').value = film.value + '%';
+      film.disabled = changeScene.disabled;
       toggle.disabled = optics.disabled;
       toggle.checked = !optics.disabled && optics.checked;
-    };
-    slider.min = blur.min;
-    slider.max = blur.max;
-    slider.addEventListener('input', () => {
-      blur.value = slider.value;
-      blur.dispatchEvent(new Event('input', { bubbles: true }));
-    }, on);
+      const reason = root.dataset.material === 'liquid' ? '效果偏好已暂停折射' : '仅液态材质支持折射';
+      $('#optics-hint').textContent = optics.disabled ? reason : '';
+      $('.preview-optics').title = optics.disabled ? reason : '';
+    }
+    function setRange(control, value) {
+      control.value = value;
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    for (const [mirror, control] of ranges) {
+      mirror.min = control.min;
+      mirror.max = control.max;
+      mirror.addEventListener('input', () => setRange(control, mirror.value), on);
+      control.addEventListener('input', sync, on);
+    }
     toggle.addEventListener('change', () => {
       optics.checked = toggle.checked;
       optics.dispatchEvent(new Event('change', { bubbles: true }));
     }, on);
-    blur.addEventListener('input', sync, on);
     optics.addEventListener('change', sync, on);
-    $$('[name="material"], [name="quick-material"]').forEach(input => input.addEventListener('change', sync, on));
-    $('#reset-style').addEventListener('click', sync, on);
+    function preset() {
+      film.value = filmDefaults[root.dataset.material];
+      sync();
+    }
+    $$('[name="material"], [name="quick-material"]').forEach(input => input.addEventListener('change', preset, on));
+    $('#reset-style').addEventListener('click', preset, on);
+    $('#reset-preview').addEventListener('click', () => {
+      $('#reset-style').click();
+      feedback('已恢复液态玻璃默认值。');
+    }, on);
     const preferences = new MutationObserver(sync);
-    for (const control of [optics, $('#change-scene')]) {
+    for (const control of [optics, changeScene]) {
       preferences.observe(control, { attributes: true, attributeFilter: ['disabled'] });
     }
-    $('#change-scene').addEventListener('click', () => {
-      scene.src = scene.classList.contains('dusk') ? 'dusk.svg' : originalScene;
+    function setScene(next) {
+      hero.dataset.scene = next.id;
+      scene.classList.toggle('dusk', next.id === 'dusk');
+      if (scene.getAttribute('src') !== next.src) scene.src = next.src;
+      $('#scene-name').textContent = next.label;
+    }
+    changeScene.addEventListener('click', () => {
+      const index = scenes.findIndex(item => item.id === hero.dataset.scene);
+      setScene(scenes[(index + 1) % scenes.length]);
     }, on);
-    sync();
-    return () => { events.abort(); preferences.disconnect(); };
+    scene.addEventListener('error', () => {
+      if (hero.dataset.scene !== 'tide') setScene(scenes.find(item => item.id === 'tide'));
+    }, on);
+
+    // Keep native radio clicks and keyboard behaviour. Capture a pointer only
+    // after horizontal intent is clear so vertical touch scrolling stays native.
+    const options = $$('[name="quick-material"]');
+    let gesture;
+    dock.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || gesture) return;
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        initial: options.find(input => input.checked), blur: blur.value, film: film.value };
+    }, on);
+    function scrub(x) {
+      const box = dock.getBoundingClientRect();
+      const padding = parseFloat(getComputedStyle(dock).paddingLeft) + dock.clientLeft;
+      const fraction = (x - box.left - padding) / (box.width - padding * 2);
+      const index = Math.max(0, Math.min(options.length - 1, Math.floor(fraction * options.length)));
+      const input = options[index];
+      if (!input.checked) input.click();
+    }
+    dock.addEventListener('pointermove', event => {
+      if (event.pointerId !== gesture?.id) return;
+      if (!gesture.active) {
+        const dx = Math.abs(event.clientX - gesture.x), dy = Math.abs(event.clientY - gesture.y);
+        if (dx < 7 || dx <= dy) return;
+        dock.setPointerCapture(event.pointerId);
+        dock.dataset.scrubbing = '';
+        gesture.active = true;
+      }
+      scrub(event.clientX);
+    }, on);
+    function endGesture(event) {
+      // A touched child loses its implicit capture when the dock takes over.
+      if (event.type === 'lostpointercapture' && event.target !== dock) return;
+      if (!gesture || (event.pointerId != null && gesture.id !== event.pointerId)) return;
+      const previous = gesture;
+      gesture = null;
+      if (!previous.active) return;
+      delete dock.dataset.scrubbing;
+      if (dock.hasPointerCapture(previous.id)) dock.releasePointerCapture(previous.id);
+      if (event.type === 'pointerup') {
+        scrub(event.clientX);
+        dock.querySelector('input:checked').focus({ preventScroll: true });
+      } else {
+        previous.initial.click();
+        setRange(blur, previous.blur);
+        setRange(film, previous.film);
+      }
+    }
+    for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, endGesture, on);
+    dock.addEventListener('lostpointercapture', endGesture, on);
+
+    // Share only the visual controls, never form text, other query parameters or local paths.
+    const share = $('#copy-preview');
+    share.hidden = !['http:', 'https:'].includes(location.protocol);
+    share.addEventListener('click', async () => {
+      const url = new URL(location.href);
+      url.hash = '';
+      url.search = new URLSearchParams({
+        scene: hero.dataset.scene, material: root.dataset.material,
+        transparency: film.value, blur: blur.value, optics: optics.checked ? '1' : '0',
+        theme: root.dataset.theme, lang: root.lang, focus: $('#focus-switch').checked ? '1' : '0',
+        progress: $('#progress-range').value
+      });
+      try {
+        await navigator.clipboard.writeText(url.href);
+        feedback('已复制预览链接。');
+      } catch {
+        const field = $('#preview-url');
+        field.value = url.href;
+        $('#preview-link-dialog').showModal();
+        field.select();
+      }
+    }, on);
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('lang') === 'en') setLanguage('en');
+      if (params.get('theme') === 'light') $('#theme-toggle').click();
+      const next = scenes.find(item => item.id === params.get('scene'));
+      if (next) setScene(next);
+      options.find(item => item.value === params.get('material'))?.click();
+      for (const [key, input] of [['blur', blur], ['transparency', film], ['progress', $('#progress-range')]]) {
+        const value = params.get(key);
+        if (/^\d{1,3}$/.test(value) && +value >= +input.min && +value <= +input.max) setRange(input, value);
+      }
+      if (params.get('optics') === '0') {
+        optics.checked = false;
+        optics.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (params.get('focus') === '0') $('#focus-switch').checked = false;
+      sync();
+    }
+    return { restore, dispose() { endGesture({}); events.abort(); preferences.disconnect(); } };
   }
-  const disposePreview = setupPreview();
+  const preview = setupPreview();
 
   const catalog = [
     {zh:'按钮与图标',en:'Buttons and icons',keys:'button icon loading disabled 按钮 图标 加载 禁用',id:'buttons-title',panel:'components'},
@@ -198,10 +329,23 @@
   $('#page-prev').addEventListener('click',()=>renderPage(currentPage-1));$('#page-next').addEventListener('click',()=>renderPage(currentPage+1)); renderPage(1);
   function settingsJSON() {
     const root=document.documentElement, styles=getComputedStyle(root);
-    return JSON.stringify({theme:root.dataset.theme,material:root.dataset.material,...(root.dataset.material === 'liquid' ? {optics:$('#optics-toggle').checked} : {}),blur:styles.getPropertyValue('--g-blur').trim(),glow:styles.getPropertyValue('--g-glow').trim(),quality:root.dataset.glassQuality||'full',transparency:root.dataset.glassTransparency||'auto',motion:root.dataset.glassMotion||'on'},null,2);
+    const material = root.dataset.material, scene = $('.hero').dataset.scene;
+    const film = $('#transparency-range').valueAsNumber;
+    return JSON.stringify({
+      theme: root.dataset.theme, material,
+      ...(material === 'liquid' ? { optics: $('#optics-toggle').checked } : {}),
+      ...(scene !== scenes[0].id ? { scene } : {}),
+      ...(film !== filmDefaults[material] ? { previewTransparency: film } : {}),
+      blur: styles.getPropertyValue('--g-blur').trim(), glow: styles.getPropertyValue('--g-glow').trim(),
+      quality: root.dataset.glassQuality || 'full', transparency: root.dataset.glassTransparency || 'auto',
+      motion: root.dataset.glassMotion || 'on'
+    }, null, 2);
   }
   function settingsFeedback(message) {
     $('#action-menu').open=false;$('#action-menu summary').focus();
+    feedback(message);
+  }
+  function feedback(message) {
     clearTimeout(settingsToastTimer);$('#toast').textContent=message;localize($('#toast'));
     settingsToastTimer=setTimeout(()=>{$('#toast').textContent='';},3500);
   }
@@ -254,8 +398,10 @@
   });
   updateSpotlightStatus();
   const disposeDemo=window.GlassDemo.dispose.bind(window.GlassDemo);
-  window.GlassDemo.dispose=function(){disposePreview();disposeDemo();observer.disconnect();spotlightPreferences.dispose();spotlightStyleObserver.disconnect();spotlightHost.removeEventListener('pointerenter',enterSpotlight);spotlightHost.removeEventListener('pointerleave',leaveSpotlight);spotlightHost.removeEventListener('pointercancel',leaveSpotlight);window.removeEventListener('blur',leaveSpotlight);clearTimeout(highlightTimer);clearTimeout(settingsToastTimer);};
+  window.GlassDemo.dispose=function(){preview.dispose();disposeDemo();observer.disconnect();spotlightPreferences.dispose();spotlightStyleObserver.disconnect();spotlightHost.removeEventListener('pointerenter',enterSpotlight);spotlightHost.removeEventListener('pointerleave',leaveSpotlight);spotlightHost.removeEventListener('pointercancel',leaveSpotlight);window.removeEventListener('blur',leaveSpotlight);clearTimeout(highlightTimer);clearTimeout(settingsToastTimer);};
   window.GlassSite={setLanguage,translate,get language(){return language;},visit};
-  const hash=decodeURIComponent(location.hash.slice(1));
+  preview.restore();
+  let hash;
+  try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
   const item=catalog.find(entry=>entry.id===hash);if(item)visit(item.id,item.panel,false);
 })();
