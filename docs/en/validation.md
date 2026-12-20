@@ -7,7 +7,7 @@
 1. Validate the original `SKILL.md` with skill-creator's `quick_validate.py` when available, and pass `python scripts/check_assets.py`.
 2. Open the demo in target browsers and check for console errors and failed resource requests. Test a platform before claiming support, or identify it as untested.
 3. Move the pointer across the card center, corners, and edges. Confirm clipped interior light, local edge highlights, total tilt ≤4°, and smooth reset on exit. Buttons inside cards must remain clickable.
-4. Repeatedly select tabs of different widths and reverse direction during animation. The pill must continue from its current shape, settle against the target within ≤1px, and leave text unstretched. Realign after window resizing and font size changes. The track must contain a direct `data-glass-pill` child: without it the controller is skipped silently, so neither the pill nor the keyboard works, and a clean console is not evidence of success.
+4. Repeatedly select tabs of different widths and reverse direction during animation. The pill must continue from its current shape, settle against the target within ≤1px, and leave text unstretched. Realign after window resizing and font size changes. The track must contain a direct `data-glass-pill` child. Without it the controller warns and skips mounting, so neither the pill nor the keyboard works, and a clean console is not evidence of success.
 5. Use Tab, Space, arrows, and Home/End to check forms and tabs. For dialogs/drawers, check Esc, focus containment, and focus restoration after closing. Menus close on outside click.
 6. Verify real behavior for themes, materials, options, input/error states, slider values, loading, notifications, and overlays. No placeholder buttons or dead links.
 7. Check a 390px narrow viewport, 200% zoom, light/dark themes, and long labels. Avoid horizontal page overflow. Targets should generally be at least 44px and must not fall below the applicable accessibility requirements.
@@ -37,6 +37,8 @@ Include this table and the uncovered items in the delivery notes; mark a row pas
 - Compare normal mode with explicit solid, static, no-blur, and system-preference fallbacks. Gradients and strong filters must not override solid fills; forced colors retain system colors. The base material must remain usable in engines that do not recognize `prefers-reduced-transparency`. Test the positive `reduce` branch where supported and record system preferences that could not be tested.
 
 ## Refraction checks
+
+The [Liquid Glass test record](../liquid-validation.json) covers Chromium, Firefox and Playwright WebKit. Capture the card and dock with the original map, then zero only the `feDisplacementMap` scale. Keep highlights, tint and blur constant. Require over 50 changed pixels per surface and no changes in the center, excluding 40px on each side and 24px above and below. Switch the background and material, then check alignment, keyboard controls and cleanup.
 
 Compare base and enhanced screenshots at the same position, size, and static grid/text background. Look for an almost unchanged center, curved edges, and undistorted content. A color change alone does not prove refraction.
 
@@ -74,6 +76,6 @@ Use `--module-dir` to select an existing Node project; `--browser edge` uses ins
 
 Regression checks cover vertical/RTL tabs, disabled-item skipping, known-image refraction pixel changes, displacement-map reuse during movement, quality levels, transparency/contrast preferences, existing forms/focus, and disposal. Actual counts and browser versions are in `report.json`. A known-background test cannot prove arbitrary-DOM backdrop support.
 
-This release's [browser report](../browser-validation.json) records 66 passing checks. Increased contrast is validated in a new context because runtime preference emulation in the tested Firefox build did not update existing MediaQueryList objects. Runtime reduced motion is tested separately. Do not add production UA patches for this automation limitation. The [adapter report](../adapter-validation.json) separately records Flutter tests and the untested mini-program runtime.
+The [2026-11-21 browser report](../browser-validation.json) records 66 passing checks. Increased contrast is validated in a new context because runtime preference emulation in the tested Firefox build did not update existing MediaQueryList objects. Runtime reduced motion is tested separately. Do not add production UA patches for this automation limitation. The [adapter report](../adapter-validation.json) separately records Flutter tests and the untested mini-program runtime.
 
 Analyze the Flutter adapter inside the target Flutter project and run widget tests for native child controls, reduced transparency, high contrast, and zero blur. For mini programs, check JSON/WXML/JS, then validate enhanced mode against the target base library and physical devices. Source checks are not a claim of device success.

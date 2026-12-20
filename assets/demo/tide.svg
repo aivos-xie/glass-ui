@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" preserveAspectRatio="none" fill="none">
+  <defs>
+    <radialGradient id="sky" cx=".66" cy=".44" r=".58" gradientTransform="translate(0 -.06) scale(1 1.2)">
+      <stop stop-color="#78a4ff"/><stop offset=".3" stop-color="#4a62b4"/>
+      <stop offset=".7" stop-color="#1e2860"/><stop offset="1" stop-color="#080e21"/>
+    </radialGradient>
+    <linearGradient id="silk" x1="940" y1="416" x2="1115" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11165b"/><stop offset=".4" stop-color="#4353cc"/>
+      <stop offset=".69" stop-color="#967ff4"/><stop offset=".87" stop-color="#f4a5d9"/>
+      <stop offset=".98" stop-color="#ffd3c2"/><stop offset="1" stop-color="#ffebd9"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="970" y1="380" x2="1280" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#533fcb"/><stop offset=".32" stop-color="#aea2ff"/>
+      <stop offset=".58" stop-color="#feab9f"/><stop offset=".87" stop-color="#ff785e"/><stop offset="1" stop-color="#fb578c"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="885" y1="333" x2="1120" y2="622" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dbfcff"/><stop offset=".08" stop-color="#78f6ff"/>
+      <stop offset=".23" stop-color="#0cc7ef"/><stop offset=".42" stop-color="#177cfe"/>
+      <stop offset=".67" stop-color="#2948d8"/><stop offset=".85" stop-color="#111b76"/>
+      <stop offset="1" stop-color="#111843"/>
+    </linearGradient>
+    <linearGradient id="roll" x1="781" y1="531" x2="902" y2="762" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a9ecff"/><stop offset=".14" stop-color="#527eff"/>
+      <stop offset=".36" stop-color="#333cd9"/><stop offset=".74" stop-color="#192058"/>
+      <stop offset="1" stop-color="#101634"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="629" y1="617" x2="1149" y2="295" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a0b43"/><stop offset=".55" stop-color="#260367" stop-opacity="0"/>
+      <stop offset=".91" stop-color="#0257c3" stop-opacity=".44"/><stop offset="1" stop-color="#044ce2" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="foam" cx=".32" cy=".37" r=".64">
+      <stop stop-color="#c3fbff" stop-opacity=".92"/><stop offset=".26" stop-color="#6fbaff" stop-opacity=".68"/>
+      <stop offset=".74" stop-color="#5332bf" stop-opacity=".41"/><stop offset="1" stop-color="#07084e" stop-opacity=".94"/>
+    </radialGradient>
+    <radialGradient id="mist" href="#foam" gradientTransform="translate(.245 0) scale(.755 1)"/>
+    <linearGradient id="sheen">
+      <stop stop-color="#a8deff" stop-opacity="0"/><stop offset=".42" stop-color="white"/>
+      <stop offset=".62" stop-color="#a0faff" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <path id="crest" d="M164 857C390 436 770 624 968 367S1257 95 1514 30V900H164Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v820H0z"/>
+  <path fill="url(#sunset)" d="M630-50C959 144 1036 52 1237 259S1441 411 1530 360V-50Z"/>
+  <path fill="url(#silk)" stroke="url(#sheen)" stroke-width="2" d="M507-153C607 197 924 63 1087 262S1371 463 1520 398V900H-60V-153Z"/>
+  <path fill="url(#mist)" d="M330-50C548 479 842 99 1082 355S1349 544 1532 520V900H-60V-50Z"/>
+  <path stroke="url(#sheen)" stroke-opacity=".56" d="M330-50C548 479 842 99 1082 355"/>
+  <use href="#crest" fill="url(#wave)"/>
+  <use href="#crest" fill="url(#shade)" stroke="url(#sheen)" stroke-width="2"/>
+  <path fill="url(#foam)" d="M447 800C491 530 863 643 1017 389S1319 135 1447 88V832H447Z" opacity=".66"/>
+  <path stroke="url(#sheen)" stroke-width="1.5" d="M447 800C491 530 863 643 1017 389S1319 135 1447 88"/>
+  <path fill="url(#roll)" d="M226 890C476 443 955 688 1154 359S1455 174 1524 170V893Z"/>
+  <path fill="url(#silk)" opacity=".75" d="M249 872C608 437 1021 781 1265 367Q1379 135 1524 196V889Z"/>
+  <path fill="url(#foam)" d="M396 846C881 459 1063 836 1403 333Q1447 265 1524 241V882Z"/>
+  <path stroke="url(#sheen)" d="M226 890C476 443 955 688 1154 359S1455 174 1524 170"/>
+</svg>

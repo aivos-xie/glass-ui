@@ -4,7 +4,11 @@
 
 **[Explore the live glass components →](https://aivos-xie.github.io/glass-ui/)** · Chinese and English, light and dark themes, material controls, and working interactions.
 
-[Download the complete Skill ZIP](https://github.com/aivos-xie/glass-ui/releases/latest/download/glass-ui.zip) · Extract it and read `glass-ui/INSTALL.en.md` for your agent's installation route.
+[Download the released Skill](https://github.com/aivos-xie/glass-ui/releases/latest/download/glass-ui.zip) · For this branch, select **Code → Download ZIP** on GitHub, extract the archive and open `assets/demo/index.html`. See [INSTALL.en.md](INSTALL.en.md) for installation.
+
+![Liquid Glass focus card and five material choices](docs/preview-liquid.jpg)
+
+[Mobile](docs/preview-liquid-mobile.jpg) · [Light theme](docs/preview-liquid-light.jpg) · [Web materials](docs/en/materials-and-motion.md) · [SwiftUI controls](assets/adapters/swiftui/LiquidGlassControls.swift)
 
 [Try the spotlight and 3D card directly](https://aivos-xie.github.io/glass-ui/#spotlight-demo): watch the internal pointer light, local rim highlight, tilt of up to 4°, and smooth return on exit.
 
@@ -46,7 +50,9 @@ For a project-only installation, omit `--global` and run from the project root. 
 
 ## Use the skill
 
-After installation, ask:
+Try this after installation
+
+> Use $glass-ui to give the bottom navigation and floating buttons an iOS or macOS Liquid Glass finish. Bend the backdrop around the corners, keep text and icons sharp, and preserve selection, keyboard and click behavior.
 
 > Use the Glass UI skill to add frosted glass cards, pointer-lit borders, and a sliding selection pill to this page while preserving its existing behavior.
 
@@ -76,11 +82,11 @@ Two [on-demand presets](docs/en/presets.md) are available: **settings navigation
 
 ## Interactions
 
-![Default dark glass showcase](docs/preview.png?v=20261121-dark-glass)
+Switch the background and watch the corners of the focus card. Compare Liquid and Frosted in the dock. Switch off rim refraction in the materials panel to see where the image bends.
 
 - **Glass cards:** a soft pointer spotlight, local border highlights, a maximum total tilt of 4°, and smooth reset on exit.
 - **Selection pills:** directional stretching, a small spring settle, continuous rapid retargeting, and undistorted foreground labels.
-- **Component system:** frosted, clear liquid, tinted, and prism-edge treatments for buttons, options, forms, navigation, menus, and overlays.
+- **Component system:** liquid, frosted, clear, tinted, and prism-edge treatments for buttons, options, forms, navigation, menus, and overlays.
 - **Usability:** keyboard and touch behavior, reduced motion, forced colors, and a fallback when backdrop blur is unavailable.
 
 Open the [offline demo](assets/demo/index.html) directly. It needs no build step, remote fonts, images, or scripts. This baseline sample uses Chinese labels; the online showcase provides a Chinese/English language switch.
@@ -91,14 +97,14 @@ Open the [offline demo](assets/demo/index.html) directly. It needs no build step
 
 ![Spotlight and 3D card during real pointer hover](docs/preview-spotlight.png?v=20261121-dark-glass)
 
-These are actual screenshots of the updated showcase, which opens in dark mode. See also the [light preview](docs/preview-light.png?v=20261121-dark-glass) and [mobile screenshot](docs/preview-mobile.png?v=20261121-dark-glass).
+These three gallery, navigation and hover screenshots are from the previous version. See the new [desktop](docs/preview-liquid.jpg), [light](docs/preview-liquid-light.jpg) and [mobile](docs/preview-liquid-mobile.jpg) examples.
 
 ## Enhanced capabilities
 
 - **Choose a rendering route:** distinguish frosted surfaces, known-image refraction, arbitrary DOM backdrops, and video/shader work requiring additional implementation. Keep their compatibility evidence separate.
 - **Movable image lenses and vertical navigation:** align the image layer, reuse displacement maps during movement, and support horizontal/vertical/RTL pills with disabled-item skipping.
 - **Quality and readability controls:** full / balanced / static modes, with independent responses to reduced transparency, increased contrast, and reduced motion.
-- **Platform examples:** a Flutter SDK frosted container, a mini-program component with a solid default, and integration guidance for Apple, Android, desktop, and uni-app.
+- **Platform examples** include regular and clear glass in SwiftUI, a Flutter SDK frosted container, a mini-program component with a solid default, and integration guidance for Apple, Android, desktop, and uni-app.
 - **Repeatable validation:** a multi-engine browser script with actual results and untested platforms recorded separately.
 
 See [research notes](docs/en/research-notes.md) for all five references, reviewed revisions, and adoption decisions. New implementations were written independently, without copying third-party code or images.
@@ -132,7 +138,7 @@ agents/openai.yaml           Optional Codex metadata; other hosts may ignore it
 references/                  Original material, component, and validation references
 docs/en/                     English skill guide and technical references
 assets/demo/                 Standalone HTML / CSS / JavaScript examples
-assets/adapters/             Flutter and mini-program baseline containers
+assets/adapters/             SwiftUI, Flutter and mini-program examples
 scripts/check_assets.py      Resource, link, semantic, and bilingual alignment checks
 scripts/validate_browser.mjs Optional multi-engine checks and screenshots
 docs/                        Screenshots and validation records
@@ -140,6 +146,10 @@ docs/index.html              GitHub Pages showcase (main branch, /docs)
 ```
 
 ## Validation
+
+The [Liquid Glass regression report](docs/liquid-validation.json) records 113 passing checks. The offline suite ran 25 checks each in Chromium, Firefox and Playwright WebKit. Chromium also passed 19 showcase and 19 card hover checks. The card and dock tests isolate refraction over a known image and check center stability. Validate arbitrary page backdrops separately per engine. The SwiftUI example was parsed for syntax only. Xcode builds and physical devices remain untested.
+
+The records below cover earlier versions.
 
 The [showcase validation record](docs/website-validation.json) reports 19 passing checks for the dark default, language switching, component search, code and configuration copying, configuration downloads, and responsive layouts. The [card hover record](docs/card-hover-validation.json) reports 57 passing checks across Edge, Firefox, and Playwright WebKit for real pointer light, local border highlights, tilt limits, and smooth reset. The [material and fallback record](docs/material-validation.json) separately covers dark materials and solid fallbacks. See the [showcase guide](docs/en/website.md) to reproduce them.
 

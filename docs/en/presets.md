@@ -10,7 +10,7 @@ The bundled samples open offline in a Web browser with no build step. On Flutter
 
 > Use the glass-ui settings navigation capsule preset on this settings page. Apply dark frost and fine silver edges, preserving selection and keyboard behavior.
 
-Start with a charcoal frosted track, a fine silver rim, and a separate selection pill. Use the project colors when a theme already exists. Horizontal and vertical layouts share the animation. The pill follows the selected item, while long labels can wrap and text and icons keep their size.
+For transparent glass, retain the wiring below, apply the [liquid material](materials-and-motion.md) to the track and remove its thick base. Keep text-heavy sidebars at regular strength. Otherwise, start with a charcoal frosted track, a fine silver rim, and a separate selection pill. Use the project colors when a theme already exists. Horizontal and vertical layouts share the animation. The pill follows the selected item, while long labels can wrap and text and icons keep their size.
 
 Extract the track, items, and one direct child marked `[data-glass-pill]`. Mark that layer `aria-hidden="true"` and keep pointer input on the items. Take the `[data-glass-settings]` rules at the start of the scoped stylesheet, or add the required geometry and material to the existing track. [Settings sample](../presets/index.html#settings-preset) · [Styles](../presets/presets.css) · [Integration code](../presets/presets.js)
 

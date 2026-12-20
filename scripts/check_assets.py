@@ -69,6 +69,10 @@ def check_page(page_path, errors):
             for target in attrs.get(name, '').split():
                 if target not in id_set:
                     issues.append(f'Missing {name} target: {target}')
+        if 'data-glass-backdrop' in attrs:
+            target = attrs['data-glass-backdrop']
+            if not any(node == 'img' and values.get('id') == target for node, values in page.nodes):
+                issues.append(f'Missing optical source image: {target}')
         if attrs.get('role') == 'tab' and not attrs.get('aria-controls'):
             issues.append(f'Tab has no associated panel: {attrs.get("id")}')
         if tag in ['input', 'select', 'textarea']:
@@ -79,7 +83,7 @@ def check_page(page_path, errors):
     for index, track in enumerate(page.tracks, start=1):
         if not track['pill']:
             issues.append(f'[data-glass-tabs] #{index} has no direct [data-glass-pill] child; '
-                          'the tabs controller would be skipped silently')
+                          'the tabs controller would skip mounting')
     errors.extend(f'{page_path.parent.name}/{page_path.name}: {issue}' for issue in issues)
     return len(ids)
 
@@ -106,6 +110,8 @@ def main():
                 'references/design-system.md', 'references/rendering-and-performance.md',
                 'references/platform-adapters.md', 'references/research-notes.md',
                 'assets/adapters/flutter/glass_surface.dart',
+                'assets/adapters/swiftui/LiquidGlassControls.swift', 'assets/demo/tide.svg',
+                'docs/index.html', 'docs/locale.js', 'docs/site.js', 'docs/site.css',
                 'assets/adapters/miniprogram/glass-view/index.js',
                 'assets/adapters/miniprogram/glass-view/index.json',
                 'assets/adapters/miniprogram/glass-view/index.wxml',
@@ -120,7 +126,11 @@ def main():
     mini_config = json.loads((root / 'assets/adapters/miniprogram/glass-view/index.json').read_text(encoding='utf-8'))
     if mini_config.get('component') is not True:
         errors.append('Mini-program adapter must be registered as a component')
-    pages = [demo / 'index.html', root / 'docs' / 'presets' / 'index.html']
+    for name in ['glass.css', 'glass.js', 'demo.css', 'demo.js', 'lens-map.js', 'image-lens.js', 'tide.svg', 'grid.svg']:
+        public = root / 'docs' / name
+        if not public.is_file() or (demo / name).read_text(encoding='utf-8') != public.read_text(encoding='utf-8'):
+            errors.append(f'Demo and showcase differ: {name}')
+    pages = [demo / 'index.html', root / 'docs' / 'index.html', root / 'docs' / 'presets' / 'index.html']
     ids = sum(check_page(page, errors) for page in pages)
     for source in [*sorted(root.glob('*.md')), *sorted((root / 'references').glob('*.md')),
                    *sorted((root / 'docs').rglob('*.md'))]:

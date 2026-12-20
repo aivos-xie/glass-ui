@@ -10,6 +10,40 @@
 
 滚动后的组件同样需要底景：避免用固定高度的首屏装饰承载整页玻璃。可选固定静态背景或分区底景，并在面板切换、增减内容后复查覆盖范围。背景只给出明暗与色彩线索，前景文字保持清晰、不透明。
 
+## iOS 和 macOS 风格的透明液态玻璃
+
+先找到真正从控件后面经过的内容。让照片边缘、色带或滚动内容在玻璃内外连续，窄边缘处出现弯折。用一明一暗的内沿、相对的两段高光和短接触阴影表现厚度。静止时也要看得出边界。以产品现有背景为准，展示页的彩色波纹只供对比。
+
+| 场景 | Web 起点 | 调整依据 |
+| --- | --- | --- |
+| 插图上的悬浮操作、播放条、短标签 | 容器设 `data-material="liquid"`，控件设 `data-glass-variant="clear"`。默认 3px 模糊，浅色白膜 .09，深色白膜 .065 | 背景跳变时先加局部衬底。示例深色用 .29 深蓝衬底，在进度文字下局部加深。浅色卡片用 .32 白色衬底，切换条提高到 .41 |
+| 可变背景上的导航、工具栏 | 同一容器，控件省略 variant。常规模糊 10px，浅色表面 .31，深色 .24 | 连续检查滚动前后、选中与禁用状态。对比不足时提高衬底强度 |
+| 侧栏、弹窗、长文本 | 沿用稳定内容底，弹窗可用 `--g-panel-film` | 正文优先可读。避免给每个列表项重复加模糊 |
+
+复用 [glass.css](../assets/demo/glass.css) 中的主题、局部控件和降级规则。把材质属性放在控件的**祖先**，保留真实按钮、事件和焦点。下例只需要 CSS。
+
+```html
+<div data-material="liquid">
+  <button class="g-button" data-glass-variant="clear" type="button">播放</button>
+</div>
+```
+
+需要弯折时，在同一滚动容器内使用一张带唯一 ID 的装饰图。将下例的 `cover` 换成该图的 ID。按顺序载入 [lens-map.js](../assets/demo/lens-map.js) 和 [glass.js](../assets/demo/glass.js)，在结构就绪后调用 `const dispose = GlassUI.mount(container)`，卸载时调用 `dispose()`。保留 `.glass__content` 与 `.glass__refraction` 样式，后者负责把自动生成的 SVG 定位在内容下方，位移只作用于背景边缘。
+
+```html
+<div data-material="liquid" style="position:relative">
+  <img id="cover" src="tide.svg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+  <div class="glass" data-glass-variant="clear" data-glass-optics data-glass-backdrop="cover">
+    <div class="glass__content"><!-- 沿用原控件与内边距 --></div>
+  </div>
+</div>
+```
+
+- 图层只适用于同向滚动、固定相对位置的无边框图片，支持 `fill` 或居中 `cover`。示例背景见 [tide.svg](../assets/demo/tide.svg)。切换图片、窗口缩放、控件尺寸变化后重新对齐。旋转、独立滚动或视频需由宿主提供采样和坐标映射。
+- 普通页面保留 CSS 基础层。只写 `data-glass-optics` 会尝试 SVG backdrop 位移，浏览器可能接受语法却跳过绘制。此时保留透明底色和定向高光。禁止复制交互 DOM。
+- 在同一画面切换 `data-glass-optics="off"` 和 `"on"`，核对弯折集中在窄边，文字和中心不移动。平衡画质和减少动态时停用位移。减少透明度、静态画质、强制颜色或高对比时使用实色。
+- 原生应用先查[平台适配](platform-adapters.md)。Web 是视觉近似，单独报告设备、引擎和实际观察结果。
+
 ## 预设起点
 
 | 材质 | 用途 | 浅色表面 alpha | blur | 边缘与折射 |

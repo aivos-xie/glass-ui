@@ -6,7 +6,7 @@ Visit [Glass UI](https://aivos-xie.github.io/glass-ui/) to try the working glass
 
 The header links and category tabs open component, material, and interaction examples. Component search locates the relevant example. Switch the language, light/dark theme, motion preference, and material. Code examples include a copy action; preserve the required styles and behavior resources when reusing a component. The menu can copy current settings or download an actual JSON file.
 
-The site opens in a dark frosted theme. A static colored backdrop remains behind the full page so that cards, navigation pills, and buttons reveal the background layers. Selected navigation pills use lighter transparent fills and directional edge highlights. The sun button switches to light mode, and the settings drawer stays synchronized with the theme button. Solid surfaces, no-blur mode, and system contrast preferences retain readable fallbacks.
+The showcase opens with dark Liquid Glass. Switch the background and follow a color band as it bends around the focus card. Use the dock to compare liquid, frosted, clear, tinted and prism finishes. In the materials panel, isolate the effect by switching off the rim refraction. Toggle the theme from the header. Reduced transparency uses solid surfaces. See the [material guide](materials-and-motion.md) for the settings.
 
 The dedicated [spotlight and 3D card demo](https://aivos-xie.github.io/glass-ui/#spotlight-demo) provides a clearer background for observing the frost. Move the mouse inside the card: a soft radial light follows the pointer, and only the nearby border segment brightens. The combined tilt stays at or below 4°, then smoothly returns to rest on exit. The status explains whether interaction is active. System reduced motion, touch input, and lower quality settings keep their appropriate fallbacks instead of forcing hover animation.
 
@@ -21,13 +21,13 @@ The [spotlight card checks](../card-hover-validation.json) passed 19 tests each 
 Install the optional test dependencies `playwright` and `pngjs` at the repository root, install selected browsers according to Playwright documentation, then run:
 
 ```bash
-node scripts/validate_browser.mjs --browser edge,firefox,webkit --require-all true --output offline-core-results
+node scripts/validate_browser.mjs --browser chromium,firefox,webkit --require-all true --output offline-core-results
 node scripts/validate_website.mjs --site docs --browser edge --output website-results
 node scripts/validate_card_hover.mjs --site docs --browser edge --output card-hover-edge-results
 node scripts/validate_card_hover.mjs --site docs --browser firefox --output card-hover-firefox-results
 node scripts/validate_card_hover.mjs --site docs --browser webkit --output card-hover-webkit-results
 ```
 
-The first command defaults to `assets/demo/` and covers 66 offline-core checks. The website command covers 19 checks; the three card commands each cover 19 checks, totaling 57. Website and card commands also accept `--url https://aivos-xie.github.io/glass-ui/` to test the live site. The card checks use real pointer motion and compare interior-light and border pixels, combined tilt limits, exit reset, working actions, and preference fallbacks. Use `--browser firefox` or `--browser webkit` to test those engines separately. `edge` requires an installed Microsoft Edge browser; other environments can use `chromium` with its browser installed.
+The first command defaults to `assets/demo/` and covers [75 offline checks](../liquid-validation.json), 25 per engine. The website command covers 19 checks; the three card commands each cover 19 checks, totaling 57. Website and card commands also accept `--url https://aivos-xie.github.io/glass-ui/` to test the live site. The card checks use real pointer motion and compare interior-light and border pixels, combined tilt limits, exit reset, working actions, and preference fallbacks. Use `--browser firefox` or `--browser webkit` to test those engines separately. `edge` requires an installed Microsoft Edge browser; other environments can use `chromium` with its browser installed.
 
 The [material checks](../material-validation.json) passed seven checks covering normal glass styles and solid, static, no-blur, and forced-colors fallbacks. Their supplemental regression records 352 Edge checks confirming that combined forced-colors and explicit solid settings retain system colors. Edge also used CDP to emulate system reduced transparency. The tested Firefox and WebKit builds did not expose that media feature, so their operating-system preference branch is not certified by these results.
