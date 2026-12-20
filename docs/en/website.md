@@ -29,7 +29,7 @@ The [spotlight card checks](../card-hover-validation.json) passed 19 tests each 
 Install the optional test dependencies `playwright` and `pngjs` at the repository root, install selected browsers according to Playwright documentation, then run:
 
 ```bash
-node scripts/validate_browser.mjs --browser edge,firefox,webkit --require-all true --output offline-core-results
+node scripts/validate_browser.mjs --browser chromium,firefox,webkit --require-all true --output offline-core-results
 node scripts/validate_website.mjs --site docs --browser edge --output website-results
 node scripts/validate_preview.mjs --browser chromium,firefox,webkit --output preview-results
 node scripts/validate_card_hover.mjs --site docs --browser edge --output card-hover-edge-results
@@ -39,6 +39,6 @@ node scripts/validate_card_hover.mjs --site docs --browser webkit --output card-
 
 The preview test checks rim pixels, scene changes, transparency, swipes, keyboard navigation, reset and link restoration. Chromium also simulates touch cancellation and release.
 
-The first command defaults to `assets/demo/` and covers 66 offline-core checks. The website command covers 19 checks; the three card commands each cover 19 checks, totaling 57. Website and card commands also accept `--url https://aivos-xie.github.io/glass-ui/` to test the live site. The card checks use real pointer motion and compare interior-light and border pixels, combined tilt limits, exit reset, working actions, and preference fallbacks. Use `--browser firefox` or `--browser webkit` to test those engines separately. `edge` requires an installed Microsoft Edge browser; other environments can use `chromium` with its browser installed.
+The first command defaults to `assets/demo/` and covers [75 offline checks](../liquid-validation.json), 25 per engine. The website command covers 19 checks; the three card commands each cover 19 checks, totaling 57. Website and card commands also accept `--url https://aivos-xie.github.io/glass-ui/` to test the live site. The card checks use real pointer motion and compare interior-light and border pixels, combined tilt limits, exit reset, working actions, and preference fallbacks. Use `--browser firefox` or `--browser webkit` to test those engines separately. `edge` requires an installed Microsoft Edge browser; other environments can use `chromium` with its browser installed.
 
 The [material checks](../material-validation.json) passed seven checks covering normal glass styles and solid, static, no-blur, and forced-colors fallbacks. Their supplemental regression records 352 Edge checks confirming that combined forced-colors and explicit solid settings retain system colors. Edge also used CDP to emulate system reduced transparency. The tested Firefox and WebKit builds did not expose that media feature, so their operating-system preference branch is not certified by these results.

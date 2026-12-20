@@ -29,9 +29,22 @@ GlassSurface(
 
 ## Apple 原生
 
-已有 SwiftUI/UIKit 项目优先评估系统材质，不要把 Web 代码搬进原生界面。较新系统可按项目部署目标检查 `glassEffect` 可用性；较旧目标保留已有材质或不透明底。使用系统按钮和容器时避免再叠一层重复玻璃；让系统负责其可用的无障碍和交互适配。
+[SwiftUI 控件组](../assets/adapters/swiftui/LiquidGlassControls.swift)适用于 iOS 15+、macOS 12+。使用带 26 版 SDK 的 Xcode 编译新 API 分支。系统工具栏、导航栏或已有玻璃按钮保持系统外观，避免重复叠加。自定义操作组先完成布局和内边距，再应用一次材质。
 
-只有在匹配 SDK 的分支中才调用新 API，使用 `#available` 或项目既有兼容方式。具体支持版本以[官方 glassEffect 文档](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:))为准。此包没有 Swift 构建产物，不声称已完成 Apple 真机验证。
+```swift
+HStack(spacing: 16) {
+    Button(action: previous) { Label("Previous", systemImage: "backward.fill") }
+    Button(action: next) { Label("Next", systemImage: "forward.fill") }
+}
+.buttonStyle(.plain)
+.padding(.horizontal, 20)
+.padding(.vertical, 12)
+.glassUIControls(.clear, in: Capsule())
+```
+
+替换示例中的操作和标签。媒体上方且对比稳定时选 `.clear`，文字多或背景不确定时用 `.regular`。单个按钮可在支持的系统上直接选 `.buttonStyle(.glass)`。同一控件只走一种路径。参考 Apple [材质指南](https://developer.apple.com/design/human-interface-guidelines/materials)和[自定义控件](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)。
+
+样板在 iOS 26、macOS 26 起调用 `glassEffect`，旧系统使用 `.thinMaterial`，减少透明度或提高对比度时改用实色。检查键盘、VoiceOver、动态字号、明暗照片与浅深主题。此仓库未在 Xcode 编译或 Apple 真机验证该样板。
 
 ## Android 与桌面
 

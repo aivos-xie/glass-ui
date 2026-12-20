@@ -29,7 +29,7 @@
 在仓库根目录安装可选测试依赖 `playwright` 与 `pngjs`，按 Playwright 文档安装所选浏览器，再运行：
 
 ```bash
-node scripts/validate_browser.mjs --browser edge,firefox,webkit --require-all true --output offline-core-results
+node scripts/validate_browser.mjs --browser chromium,firefox,webkit --require-all true --output offline-core-results
 node scripts/validate_website.mjs --site docs --browser edge --output website-results
 node scripts/validate_preview.mjs --browser chromium,firefox,webkit --output preview-results
 node scripts/validate_card_hover.mjs --site docs --browser edge --output card-hover-edge-results
@@ -39,6 +39,6 @@ node scripts/validate_card_hover.mjs --site docs --browser webkit --output card-
 
 首屏预览检查覆盖边缘折射像素、背景切换、透明度、滑选、键盘操作、重置和链接恢复。Chromium 另模拟触屏取消与松手。
 
-第一条命令默认检查 `assets/demo/`，覆盖离线核心 66 项。站点检查覆盖 19 项；后三条卡片命令分别覆盖 19 项，合计 57 项。站点和卡片命令也支持 `--url https://aivos-xie.github.io/glass-ui/` 检查线上站点。卡片检查逐项对照真实鼠标轨迹、光斑与边框像素、总倾角限幅、退出复原、可点击操作和偏好回退；使用 `--browser firefox` 或 `--browser webkit` 可分别检查其他引擎。`edge` 需要已安装的 Microsoft Edge；其他环境可改为 `chromium` 并安装相应浏览器。
+第一条命令默认检查 `assets/demo/`，覆盖[离线核心 75 项](liquid-validation.json)，每个引擎 25 项。站点检查覆盖 19 项；后三条卡片命令分别覆盖 19 项，合计 57 项。站点和卡片命令也支持 `--url https://aivos-xie.github.io/glass-ui/` 检查线上站点。卡片检查逐项对照真实鼠标轨迹、光斑与边框像素、总倾角限幅、退出复原、可点击操作和偏好回退；使用 `--browser firefox` 或 `--browser webkit` 可分别检查其他引擎。`edge` 需要已安装的 Microsoft Edge；其他环境可改为 `chromium` 并安装相应浏览器。
 
 [材质检查](material-validation.json)共 7 项通过，记录普通玻璃样式与实色、静态、无模糊、强制颜色回退；其中的补充回归还记录了 Edge 352 项组合检查，确认强制颜色与多种实色设置同时启用时保留系统颜色。Edge 另通过 CDP 模拟系统减少透明度；所测 Firefox 与 WebKit 未暴露该媒体特性，不能据此宣称其系统偏好分支已认证。

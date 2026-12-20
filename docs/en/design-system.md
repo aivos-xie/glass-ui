@@ -30,7 +30,7 @@ Upgrade incrementally and regress by shared pattern: compare default, selected, 
 
 ## Material strength is separate from color theme
 
-Choose a light, regular, or thick functional strength before selecting frosted, clear, tinted, or narrow prism-edge styling.
+Choose a light, regular, or thick functional strength before selecting liquid, frosted, clear, tinted, or narrow prism-edge styling. For iOS or macOS styling, prioritize Liquid Glass for floating controls. Prefer its clear variant for short controls over media.
 
 - Light: small controls and selection indicators; low blur, fine edges, shallow shadow. Transparency is constrained by label readability.
 - Regular: toolbars, information cards, navigation; stable tint and soft depth. Keep the project's existing corner language.

@@ -29,9 +29,22 @@ Inject a whole-UI upgrade through the theme rather than widget by widget: put ma
 
 ## Apple native
 
-For an existing SwiftUI/UIKit project, assess system materials before transplanting Web code. Check `glassEffect` availability against the deployment target; retain existing materials or solid fills on older targets. Avoid applying a second glass layer over system buttons and containers. Let the system handle its supported accessibility and interaction adaptation.
+The [SwiftUI control group](../../assets/adapters/swiftui/LiquidGlassControls.swift) targets iOS 15+ and macOS 12+. Build the new API path with Xcode and the version 26 SDKs. Keep system toolbars, navigation and existing glass buttons in their native style. Apply one material to custom action groups after layout and padding.
 
-Call newer APIs only within an appropriate SDK/availability branch, using `#available` or the project's established compatibility approach. The [official glassEffect documentation](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)) defines supported versions. This package includes no Swift build and makes no claim of Apple device validation.
+```swift
+HStack(spacing: 16) {
+    Button(action: previous) { Label("Previous", systemImage: "backward.fill") }
+    Button(action: next) { Label("Next", systemImage: "forward.fill") }
+}
+.buttonStyle(.plain)
+.padding(.horizontal, 20)
+.padding(.vertical, 12)
+.glassUIControls(.clear, in: Capsule())
+```
+
+Connect the host actions and labels. Choose `.clear` over media with stable contrast and `.regular` over unpredictable content or behind longer labels. A single button can use `.buttonStyle(.glass)` on supported systems. Use one treatment per control. See Apple’s [materials guide](https://developer.apple.com/design/human-interface-guidelines/materials) and [custom views](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views).
+
+The sample uses `glassEffect` on iOS 26 and macOS 26 or newer, `.thinMaterial` on older systems and a solid surface with increased contrast or reduced transparency. Test keyboard access, VoiceOver, Dynamic Type, bright and dark photos and both themes. The example has yet to be built in Xcode or tested on Apple hardware.
 
 ## Android and desktop
 
